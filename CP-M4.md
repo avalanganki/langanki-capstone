@@ -32,27 +32,27 @@
 
 ### 2. README "How to run it"
 Replace the "Status: Early planning" section. It needs every part the final rubric lists:
-- [ ] **What it is:** one sentence on who it's for and what it does.
-- [ ] **You need:** Python version (the venv is 3.9.6), Node version, a free Supabase project, an Anthropic API key, and optionally an Oura account with a membership.
-- [ ] **Get the code and install:** `git clone`, `cd`, create a venv, `pip install -r requirements.txt`, `cd web && npm install`.
-- [ ] **Secrets:** `cp .env.example .env` and `cp web/.env.example web/.env.local`, and say where each value comes from (Supabase dashboard, Anthropic console, Oura developer portal, `ALLOWED_USER_ID` from Supabase Auth).
-- [ ] **Database setup:** how to run `supabase/migrations/0001-0005` against a new Supabase project. Without this, a fresh clone fails.
-- [ ] **Start it:** the Streamlit command (port 8501) and/or API (8000) + `npm run dev` (5173), then the URL to open.
-- [ ] **Try it:** how to create the login user (`scripts/set_password.py`), and that without Oura credentials the app uses synthetic sample nights.
-- [ ] **Run the tests:** `pytest` and `cd web && npm test`.
-- [ ] Update the Project docs table (add the architecture doc, backlog, and decisions).
-- [ ] **Test it the way it's graded:** clone into a new folder, follow only the README, and fix every gap.
+- [x] **What it is:** one sentence on who it's for and what it does.
+- [x] **You need:** Python version (the venv is 3.9.6), Node version, a free Supabase project, an Anthropic API key, and optionally an Oura account with a membership.
+- [x] **Get the code and install:** `git clone`, `cd`, create a venv, `pip install -r requirements.txt`, `cd web && npm install`.
+- [x] **Secrets:** `cp .env.example .env` and `cp web/.env.example web/.env.local`, and say where each value comes from (Supabase dashboard, Anthropic console, Oura developer portal, `ALLOWED_USER_ID` from Supabase Auth).
+- [x] **Database setup:** how to run `supabase/migrations/0001-0005` against a new Supabase project. Without this, a fresh clone fails.
+- [x] **Start it:** the Streamlit command (port 8501) and/or API (8000) + `npm run dev` (5173), then the URL to open.
+- [x] **Try it:** how to create the login user (`scripts/set_password.py`), and that without Oura credentials the app uses synthetic sample nights.
+- [x] **Run the tests:** `pytest` and `cd web && npm test`.
+- [x] Update the Project docs table (add the architecture doc, backlog, and decisions).
+- [x] **Test it the way it's graded:** clone into a new folder, follow only the README, and fix every gap.
 
 ### 3. `docs/test-plan.md`
-- [ ] A table with each MVP acceptance criterion and the test(s) that cover it (file and test name).
-- [ ] At least one negative case named explicitly (empty, error, or edge). Candidates already in the suite: no Oura data / not connected, Claude error falls back to typing, wrong password, a non-Ava account gets 403, a missing entry gets 404.
-- [ ] The flow you'd be most embarrassed to ship broken, and its test (probably: save tonight's entry, and journal text never goes into logs or to Claude along with Oura data).
-- [ ] **What is not covered and why** (for example: the real Oura OAuth round trip, real Claude calls outside `scripts/check_tags.py`, the magic-link email, the visual layout).
+- [x] A table with each MVP acceptance criterion and the test(s) that cover it (file and test name).
+- [x] At least one negative case named explicitly (empty, error, or edge). Candidates already in the suite: no Oura data / not connected, Claude error falls back to typing, wrong password, a non-Ava account gets 403, a missing entry gets 404.
+- [x] The flow you'd be most embarrassed to ship broken, and its test (probably: save tonight's entry, and journal text never goes into logs or to Claude along with Oura data).
+- [x] **What is not covered and why** (for example: the real Oura OAuth round trip, real Claude calls outside `scripts/check_tags.py`, the magic-link email, the visual layout).
 
 ### 4. Prove the suite works
-- [ ] Break a covered path on purpose (for example, flip the D to D+1 date in `links.py`, or drop the allowed-user check in the API).
-- [ ] Run the suite, confirm it goes red, and record which tests failed.
-- [ ] Revert, confirm it's green again, and record the result in `docs/test-plan.md`.
+- [x] Break a covered path on purpose (for example, flip the D to D+1 date in `links.py`, or drop the allowed-user check in the API).
+- [x] Run the suite, confirm it goes red, and record which tests failed.
+- [x] Revert, confirm it's green again, and record the result in `docs/test-plan.md`.
 
 ### 5. Repo hygiene
 - [ ] Decide on the untracked files: commit `D08-D10.md` or keep them out, and gitignore or commit `.agents/`, `.claude/`, and `skills-lock.json`.
