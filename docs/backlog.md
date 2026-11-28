@@ -141,3 +141,9 @@ Found 2026-11-05 (Ava asked whether Claude could see scores). Sec. 4(d) of the O
 
 ### API logs must not record query strings
 Found building #17. uvicorn's access log writes each request's full path, including the query string. When the Oura callback moves to the API (`/callback/?code=...&state=...`), the authorization code would land in the log. Before that route ships, turn off uvicorn's access log or log only method, path without query, and status. CLAUDE.md: logs hold errors and timestamps only.
+
+### Pin dependency versions for a clean clone
+Found writing the README for CP-M4 (2026-11-28). `requirements.txt` has no versions, so a grader on Python 3.10+ gets `anthropic` 1.x and newer Streamlit, Supabase, and FastAPI than the ones tested here (anthropic 0.125.0, streamlit 1.50.0, supabase 2.32.0, fastapi 0.128.8, uvicorn 0.39.0, pydantic 2.13.5 on Python 3.9.6). Pin the tested versions, or test on 3.12 and pin those, before the Dec 11 submission. Related: "Python 3.10+ for the Anthropic SDK 1.x". Labels: v0.6.0, US06.
+
+### Streamlit has no sign-in
+Found writing the README for CP-M4 (2026-11-28). The final rubric's edge-case row checks for "logged-out access". The new UI is gated by Supabase sign-in and `ALLOWED_USER_ID`, but `app.py` opens for anyone who can reach port 8501. That's fine while it runs only on localhost, but it matters if Streamlit is the demo path for the final. Either retire Streamlit (US06), or state in the README and test plan that it's local-only by design. Labels: v0.6.0, US06.
