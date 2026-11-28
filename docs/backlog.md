@@ -79,12 +79,25 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Retire Streamlit: remove `app.py`, its AppTest tests, and the dependency once the new UI is at parity; update CLAUDE.md's run table.
 - Insights screen: part of trends (FR-6/7), not this story.
 
+## v0.7.0
+
+### US07 Score-aware questions and Claude follow-up
+As Ava, I want an extra question on nights when my scores were low or great, and one short follow-up based on what I wrote, so my check-in fits the day instead of always asking the same three things. Source: PRD FR-2 (Must) and section 7.
+
+Why now (2026-11-28): FR-2 was put off three times: 3 fixed questions "until FR-2" in US02, the rewrite to app code after the Oura Sec. 4(d) decision, then tags first in US04. It never became a story. Found while reviewing CP-M4 (`CP-M4.md`).
+
+Decisions (2026-11-28, Ava): Both pieces are wanted, not one or the other. App code picks at most one score question from a fixed set: low is under 70, great is 85 or higher, HRV is not a trigger, and only real Oura nights count. The score question, its lead-in, and its answer never go to Claude, because a question that only appears on certain nights reveals Oura-derived information. Claude may add one follow-up written only from the 3 base questions and answers, or none, and it fails quietly. Built in the React UI; Streamlit only has to keep opening those entries.
+
+- Score questions: one extra question with a plain lead-in on low or great nights; the entry date moves above the questions. Issue #22, see `docs/todo.md`.
+- Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23, see `docs/todo.md`.
+
 ## Unscheduled
 
 ### Retest magic-link sign-in
 Found while closing US06 Frontend skeleton (#18), 2026-11-12. Outlook was down, so Ava signed in by password (#20) and the magic-link email was never received end to end. Its code is covered by tests. Once email works, send a link from http://localhost:5173, open it, and confirm the Tonight header with "Signed in." Record the result in `docs/features/web.md`. Labels: v0.6.0, US06.
 
 ### Question generation: don't ask about screen use
+Scheduled in US07 Follow-up, issue #23 (2026-11-28).
 Found in `docs/notes.md` (Oct 1, item 3). Ava answers on a screen, so a question like "what time did you stop looking at screens?" doesn't work. The Claude prompt for nightly questions should steer away from screen-time questions. Pick up with the question-generation story (FR-2).
 
 ### Drop the `test_entries` hello-world table
@@ -109,12 +122,14 @@ Found with the decision above. If Ava types her readiness or sleep score into an
 Found planning US04. The venv runs Python 3.9.6, so `pip` installs the last 0.x `anthropic` SDK; 1.x needs Python 3.10+. Upgrade the local venv and pin the Streamlit Cloud Python version, then move to `anthropic` 1.x.
 
 ### Claude follow-up questions
+Decided yes by Ava 2026-11-28; scheduled as US07 Follow-up, issue #23.
 Found planning US04. PRD section 7 says Claude *may* add a follow-up based only on written answers; the architecture doc gives Claude only tag extraction. Ava to decide whether follow-ups are wanted before FR-2 work.
 
 ### Merge old tags saved under different names
 Found planning US04. Tag reuse only applies to new suggestions. Entries saved before it (or with typed variants) can hold `tired` and `low energy` as separate tags, which splits trend counts. Add a "merge tag A into B" action that rewrites past entries after a confirm step. Pick up before trends (FR-6/7).
 
 ### Score-aware questions: keep the lead-in separate from the question
+Scheduled in US07 Score questions, issue #22 (2026-11-28). Each pair stores `lead_in` and `kind`, and score pairs never go to Claude.
 Found planning US04. When FR-2 adds lead-ins like "Your readiness was low this morning.", store the lead-in apart from the neutral question in each entry's answers. Claude tag suggestions send the neutral question only, and `tagger.build_prompt` refuses any question not in the fixed set.
 
 
