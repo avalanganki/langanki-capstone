@@ -1,112 +1,83 @@
 # CP-M4: Working App + Test Suite
 
-**Checkpoint:** CP-M4, due **Sun Nov 29, 11:59pm** (5 pts, on time only; quality is not scored)
-**Final submission:** CP Final, due **Fri Dec 11, 11:59pm** (130 pts + 20 gate pts, no late submissions)
-**Sources:** [CP-M4 page](https://mafudge.github.io/p2pcourse/materials/cp-m4-working-app/), [CP Final page](https://mafudge.github.io/p2pcourse/materials/cp-final-submission/)
-**Status as of:** 2026-11-28
+**Ava Langanki**
+**11-29-2026**
 
-## Where things stand
+**Project:** Patterns, a nightly check-in for Oura ring users
+**Repo:** https://github.com/avalanganki/langanki-capstone (branch `main`)
 
-| Area | Status |
+## Deliverables
+
+| Deliverable | Where |
 |---|---|
-| Tests | 220 pytest + 41 Vitest, all passing. Oura and Claude are mocked. |
-| Must stories (FR-1 to FR-5) | Built end to end in Streamlit. The React UI has Tonight (create + Suggest tags) only. |
-| FR-2 score-aware questions | **Not built.** The app asks 3 fixed neutral questions. The PRD marks FR-2 as Must. |
-| README "How to run it" | **Missing.** The README still says "no application code yet." |
-| `.env.example` | Present at root (7 vars, matches `config.py`) and `web/.env.example` (2 vars). |
-| `docs/test-plan.md` | **Missing.** |
-| "Prove the suite works" (break, go red, revert) | **Not done or recorded.** |
-| Instructor collaborator | `mafudge` is already a collaborator. |
-| Pushed | `main` matches `origin/main`. Untracked: `D08-D10.md`, `.agents/`, `.claude/`, `skills-lock.json`. |
-| Deployment | **Not required.** Grading clones the repo and follows the README. The Render deploy is optional. |
+| Working application (MVP slice) | Repo root (`app.py` and shared modules), `api/` (FastAPI), `web/` (React). See "Layout note" below. |
+| Test suite that runs and passes | `tests/` (pytest, 220 tests) and `web/src/**/*.test.tsx` (Vitest, 41 tests) |
+| Test plan | [`docs/test-plan.md`](docs/test-plan.md) |
+| How to run it | [`README.md`](README.md), "How to run it" section, plus [`.env.example`](.env.example) and [`web/.env.example`](web/.env.example) |
 
-**Bottom line:** the code and tests are ahead of where CP-M4 needs them. What's missing is the paperwork CP-M4 asks for: the README run steps, the test plan, and the break-the-suite proof. All three can be done tonight. For the final, the main risks are FR-2 and finishing the React UI versus keeping Streamlit.
+## The MVP slice
 
----
+**The job, start to finish:** at bedtime I open Patterns and answer tonight's three questions. I tap **Suggest tags**, and Claude suggests tags from my answers only; I edit them and save. The next day I open the entry in Past entries and see the following night's Oura sleep score, readiness, and HRV beside it.
 
-## Part 1: CP-M4 checklist (due tomorrow)
+| Story | PRD | What works | Issues |
+|---|---|---|---|
+| US02 Nightly entries | FR-3, FR-11 (single delete) | Save, list, open, edit, and delete a dated entry with tags | #3–#6 |
+| US03 Connect Oura | FR-1 | OAuth connect (`daily` scope only), fetch 14 days, show nights; sample nights when not connected | #7–#10 |
+| US04 Claude tags | FR-4, FR-8 | Suggest tags reuses known tags and flags new ones; marks suggested vs typed tags | #11–#13 |
+| US05 Next-night link | FR-5 | Each entry shows the next night's scores, or a plain reason why not | #14 |
+| US06 New UI (in progress) | Login in front of the data | Supabase sign-in limited to my account; Tonight screen with questions, Suggest tags, and Save | #17–#21 |
 
-### 1. Name the MVP slice
-- [ ] Write down which stories are the MVP slice. `docs/03-architecture.md` says "MVP Slice" but doesn't list them. Suggested slice: Ava signs in, answers tonight's questions, taps Suggest tags, saves, then opens the entry and sees the next night's Oura scores (FR-1, FR-3, FR-4, FR-5).
-- [ ] Decide which UI is the demo path for CP-M4: Streamlit (has everything) or React + API (Tonight screen only). Streamlit is the honest "works end to end" answer today. Note that the Nov 19 parity fallback in the US06 backlog has passed.
+**The full flow is in the Streamlit app.** The new React UI has sign-in and the Tonight screen so far. Past entries and Oura settings are still being moved over (US06 in [`docs/backlog.md`](docs/backlog.md)).
 
-### 2. README "How to run it"
-Replace the "Status: Early planning" section. It needs every part the final rubric lists:
-- [x] **What it is:** one sentence on who it's for and what it does.
-- [x] **You need:** Python version (the venv is 3.9.6), Node version, a free Supabase project, an Anthropic API key, and optionally an Oura account with a membership.
-- [x] **Get the code and install:** `git clone`, `cd`, create a venv, `pip install -r requirements.txt`, `cd web && npm install`.
-- [x] **Secrets:** `cp .env.example .env` and `cp web/.env.example web/.env.local`, and say where each value comes from (Supabase dashboard, Anthropic console, Oura developer portal, `ALLOWED_USER_ID` from Supabase Auth).
-- [x] **Database setup:** how to run `supabase/migrations/0001-0005` against a new Supabase project. Without this, a fresh clone fails.
-- [x] **Start it:** the Streamlit command (port 8501) and/or API (8000) + `npm run dev` (5173), then the URL to open.
-- [x] **Try it:** how to create the login user (`scripts/set_password.py`), and that without Oura credentials the app uses synthetic sample nights.
-- [x] **Run the tests:** `pytest` and `cd web && npm test`.
-- [x] Update the Project docs table (add the architecture doc, backlog, and decisions).
-- [x] **Test it the way it's graded:** clone into a new folder, follow only the README, and fix every gap.
+**Not in the slice:**
+- FR-2 score-aware questions. Planned as issues [#22](https://github.com/avalanganki/langanki-capstone/issues/22) and [#23](https://github.com/avalanganki/langanki-capstone/issues/23).
+- Trends and correlations (FR-6, FR-7).
+- Reminders and CSV export (FR-9, FR-10).
 
-### 3. `docs/test-plan.md`
-- [x] A table with each MVP acceptance criterion and the test(s) that cover it (file and test name).
-- [x] At least one negative case named explicitly (empty, error, or edge). Candidates already in the suite: no Oura data / not connected, Claude error falls back to typing, wrong password, a non-Ava account gets 403, a missing entry gets 404.
-- [x] The flow you'd be most embarrassed to ship broken, and its test (probably: save tonight's entry, and journal text never goes into logs or to Claude along with Oura data).
-- [x] **What is not covered and why** (for example: the real Oura OAuth round trip, real Claude calls outside `scripts/check_tags.py`, the magic-link email, the visual layout).
+## It runs from a clean clone
 
-### 4. Prove the suite works
-- [x] Break a covered path on purpose (for example, flip the D to D+1 date in `links.py`, or drop the allowed-user check in the API).
-- [x] Run the suite, confirm it goes red, and record which tests failed.
-- [x] Revert, confirm it's green again, and record the result in `docs/test-plan.md`.
+On 2026-11-28 I cloned the repo into a new folder and followed only the README:
+- `pip install` and `npm install` worked.
+- `pytest` gave 220 passed, and `npm test` gave 41 passed, with no `.env` needed.
+- The API (`/api/health` returned ok) and the Streamlit app both started.
 
-### 5. Repo hygiene
-- [ ] Decide on the untracked files: commit `D08-D10.md` or keep them out, and gitignore or commit `.agents/`, `.claude/`, and `skills-lock.json`.
-- [ ] Check `git status` for `.env` and any exports before pushing (CLAUDE.md rule).
-- [ ] The deliverable table says the app goes in `src/`. This repo keeps its modules at the root plus `api/` and `web/`. Explain that in the README rather than moving files the day before.
+The Supabase, Anthropic, and Oura values come from `.env.example`. The README says where each one comes from. Claude and Oura are optional: without them, the app types tags by hand and shows labeled synthetic sample nights.
 
-### 6. Submit
-- [ ] Push, then submit the repo URL (or commit URL) on Blackboard under **CP-M4**.
+## Tests
 
----
+The tests were written from each issue's acceptance criteria. Every issue lists its tests beside its ACs.
 
-## Part 2: Final submission (Dec 11)
+| What CP-M4 asks for | Where it is in [`docs/test-plan.md`](docs/test-plan.md) |
+|---|---|
+| Every MVP acceptance criterion has a test, or a reason why not | "AC to test": one table per issue |
+| At least one negative case | "Negative and edge cases": empty data, invalid input, signed out or wrong account, an outside service failing, date edges |
+| The flow I'd be most embarrassed to ship broken | Saving tonight's entry while keeping it private: no journal text in logs, and no Oura data sent to Claude |
+| What is not covered, and why | "Not covered, and why": real Claude choices, the real Oura round trip, the magic-link email, layout, real Supabase |
 
-### Must stories work end to end (30 pts, biggest single item)
-- [ ] **FR-2:** planned 2026-11-28 as US07. [#22](https://github.com/avalanganki/langanki-capstone/issues/22) is the score-aware questions; [#23](https://github.com/avalanganki/langanki-capstone/issues/23) is the Claude follow-up. Build after CP-M4 is submitted.
-- [ ] **React UI parity, or keep Streamlit:** decide and record it in `docs/decisions/`. If you go React, the remaining US06 pieces are:
-  - [ ] Past entries screen (list, open, edit, delete, "(suggested)" marks, "Next night" line, "Evening before" tags)
-  - [ ] Nights refresh API route
-  - [ ] Oura settings side menu (connect, refresh with "Last updated", disconnect, sign out)
-  - [ ] Oura connect, callback, and disconnect API routes. Fix "API logs must not record query strings" (backlog) **before** the callback ships.
-  - [ ] Retire Streamlit (`app.py`, its AppTest tests, the dependency, and the CLAUDE.md run table)
-- [ ] Render deploy: optional for grading. Decide whether to keep it in scope or mark it cut in the backlog.
+Every test mocks Supabase, Oura, and Claude, and uses synthetic data only.
 
-### Edge cases (10 pts)
-- [ ] Check and test: empty data (no entries, no nights), invalid input (blank answers, bad dates, an over-long tag), and logged-out access (every API route returns 401 without a token, and the UI shows sign-in).
+### Proof the suite works
 
-### Runs from the README (10 pts)
-- [ ] Do the fresh-clone test again after every big change, and after the D12 breakage board (Tue Dec 1). Fix whatever the classmate hit.
+I broke three covered paths on purpose, one at a time, ran the suite after each, then reverted.
 
-### Meaningful tests (15 pts)
-- [ ] Keep `docs/test-plan.md` current as stories are added. Every new acceptance criterion gets a test written from the criterion, not from the code.
+| Break | Result |
+|---|---|
+| Entries link to the same night instead of the next (`links.py`) | 14 tests failed |
+| Any signed-in account is let through (`api/auth.py`) | 2 tests failed |
+| Suggest tags replaces typed tags instead of merging (`Tonight.tsx`) | 2 Vitest tests failed |
 
-### Process (50 pts)
-- [ ] **CLAUDE.md:** the tracked file is `CLAUDE.MD` (uppercase). Rename it with `git mv CLAUDE.MD CLAUDE.md` so it is found on case-sensitive systems. Update it to reflect the final stack and run table, and prune rules that are out of date.
-- [ ] **Backlog/PRD:** make `docs/backlog.md` match what was built, with cuts marked. Commit each change with a why.
-- [ ] **History:** keep committing per story; no squashing or force-pushing. (103 commits since Sep 9 so far, spread across weeks.)
-- [ ] **Decisions:** record any architecture change (Streamlit vs React, Render cut, FR-2) in `docs/decisions/`.
-- [ ] Optional: drop the `test_entries` table (backlog item).
+After reverting, all 220 + 41 tests pass. The failing test names are in the test plan.
 
-### Architecture (10 pts) and code quality (5 pts)
-- [ ] `docs/03-architecture.md` matches what ships. List the MVP slice under "Scope."
-- [ ] No secrets committed. Check the history once before submitting.
+## Layout note and known gaps
 
-### Before you submit (from the CP Final page)
-- [ ] `git status` clean, `git push` done
-- [ ] README "How to run it" works from a fresh clone in a new folder
-- [ ] `.env.example` lists every variable with no values; `.env` is not committed
-- [ ] `docs/backlog.md` matches what was built, with cuts marked
-- [ ] CLAUDE.md reflects how you work now
-- [x] `mafudge` is a collaborator
-- [ ] Full commit hash from `git log -1` submitted on Blackboard
+- **There is no `src/` folder.** The Python modules sit at the repo root so the Streamlit app and the FastAPI backend can both import them. The README's "Project layout" table maps each folder.
+- **Two front ends for now.** Streamlit runs locally only, until the React UI matches it (decision of Nov 5, [`docs/decisions/frontend_decision.md`](docs/decisions/frontend_decision.md)).
+- **Streamlit has no sign-in.** It runs on localhost by design. The React UI is the signed-in path. This is logged in the backlog.
+- **Dependency versions aren't pinned yet.** This is logged in the backlog, to fix before the final.
 
-### Other dates
-- Tue Dec 1: D12 breakage board, then fix that week
-- Thu Dec 3: Lab 8, final build studio
-- Tue Dec 8: Final exam (EX2)
-- Fri Dec 11: CP final + DD recorded demo and reflection (DD requirements not reviewed here)
+## Next steps toward the final (Dec 11)
+
+- Build FR-2: score-aware questions (#22), then the Claude follow-up (#23).
+- Decide between React parity and keeping Streamlit, and record it in `docs/decisions/`. If React: the Past entries screen, the Oura settings menu and routes, then retire Streamlit.
+- Pin dependency versions, then repeat the clean-clone test after the D12 breakage board (Dec 1).
+- Keep `docs/test-plan.md`, `docs/backlog.md`, and CLAUDE.md current. Rename `CLAUDE.MD` to `CLAUDE.md`.
