@@ -1,137 +1,122 @@
 # Patterns
 
-Patterns is a nightly check-in for Oura ring users. It asks a few short questions about your day, uses Claude to suggest tags from your answers, and lines each entry up with the next night's Oura sleep score, readiness, and HRV, so you can spot habits that may affect your sleep.
+## Step 0: What this app is
 
-Patterns is not medical advice. It shows possible patterns, never causes, and each one comes with the number of nights it's based on.
+Patterns is a nightly check-in for Oura ring users. Each night it asks three short questions about your day (caffeine, workouts, stress, and so on). Claude turns your answers into tags, like `late caffeine` or `evening workout`. The app then matches each entry to the **next** night's Oura sleep score, readiness, and HRV, so you can see which habits line up with better or worse nights.
 
-## How to run it
+- **No Oura ring?** That's fine. The app shows synthetic sample nights, labeled as sample data.
+- **Not medical advice.** It shows possible patterns, never causes, and every pattern lists the number of nights it's based on.
+- **Privacy:** Oura data is never sent to Claude or any AI model. Claude sees only your written answers.
 
-The app has two front ends that share the same Python code and Supabase database:
+There are two front ends. Use the **Streamlit app**; it has the full check-in. The new UI (React + FastAPI) is still being built and is optional.
 
-| | What it covers | Ports |
+## Step 1: Install these first
+
+| What | Version | Why |
 |---|---|---|
-| **Streamlit app** (`app.py`) | The full check-in: questions, Suggest tags, save, Past entries (view, edit, delete), the "Next night" Oura link, and Connect Oura. | 8501 |
-| **New UI** (FastAPI `api/` + React `web/`) | The Tonight screen (questions, Suggest tags, save) behind a sign-in. Past entries and Oura settings are still being moved over. | 8000 + 5173 |
+| [Python](https://www.python.org/downloads/) | 3.9 or newer (tested on 3.9.6) | Runs the app |
+| [Git](https://git-scm.com/downloads) | Any | Gets the code |
+| [Node.js](https://nodejs.org) | 20 or newer (tested on 26) | Only for the optional new UI |
 
-To see everything working end to end, start with the Streamlit app.
+## Step 2: Get the code
 
-### You need
-
-- **Python 3.9 or newer.** Tested with 3.9.6.
-- **Node.js 20 or newer.** Tested with 26. Only needed for the new UI.
-- **A free [Supabase](https://supabase.com) project.** Patterns stores its database and sign-in there.
-- **An [Anthropic API key](https://console.anthropic.com).** Optional. Without one, Suggest tags is turned off and you type tags yourself.
-- **An Oura developer app and an Oura ring with an active membership.** Optional. Without them, the app shows synthetic sample nights from `data/sample_nights.json`, labeled as sample data.
-
-### Get the code and install
+**Mac (Terminal):**
 
 ```bash
+cd ~
 git clone https://github.com/avalanganki/langanki-capstone.git
 cd langanki-capstone
 python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
-cd web && npm install && cd ..     # only for the new UI
 ```
 
-### Set up the database
+**Windows (PowerShell):**
 
-In your Supabase project, open **SQL Editor**. Run each file in `supabase/migrations/` in number order (`0001` through `0005`). To run a file, paste its contents into the editor and click **Run**. This creates the `entries`, `oura_connection`, and `nights` tables with row-level security on.
+```powershell
+cd ~
+git clone https://github.com/avalanganki/langanki-capstone.git
+cd langanki-capstone
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-### Secrets
+For the new UI only, also run: `cd web && npm install && cd ..`
+
+## Step 3: Add the secrets
+
+Copy the example file, then replace each `YOUR_..._HERE` with a real value:
 
 ```bash
 cp .env.example .env
-cp web/.env.example web/.env.local     # only for the new UI
 ```
 
-Fill in `.env`. Never commit it; it's gitignored.
-
-| Variable | Where it comes from | Needed for |
+| Name | Where to get it | Why it's needed |
 |---|---|---|
-| `SUPABASE_URL` | Supabase → Project Settings → API → Project URL | Everything |
-| `SUPABASE_KEY` | Supabase → Project Settings → API Keys → **secret** key (`sb_secret_...`). Server-side only. | Everything |
-| `ANTHROPIC_API_KEY` | Anthropic Console → API Keys | Suggest tags (optional) |
-| `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` | Your app at [developer.ouraring.com](https://developer.ouraring.com/applications). Register the redirect URI below and the **Daily** scope only (see `docs/oura-app-registration.md`). | Connect Oura (optional) |
-| `OURA_REDIRECT_URI` | Leave it as `http://localhost:8501/callback/`. It must match the URI registered with Oura exactly, trailing slash included. | Connect Oura (optional) |
-| `ALLOWED_USER_ID` | The user ID of the one account allowed to sign in to the new UI (see "Try it" below). | New UI only |
+| `SUPABASE_URL` | Ask Ava (sent by direct message) | **Required.** The database that stores entries |
+| `SUPABASE_KEY` | Ask Ava (sent by direct message) | **Required.** Lets the app read and write that database |
+| `ANTHROPIC_API_KEY` | Your own key from [console.anthropic.com](https://console.anthropic.com) → API Keys | Optional. Turns on **Suggest tags**. Without it, you type tags yourself. |
+| `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` | Your own app at [developer.ouraring.com](https://developer.ouraring.com/applications) (Daily scope only) | Optional. Connects a real Oura ring. Without them, you get sample nights. |
+| `OURA_REDIRECT_URI` | Already filled in. Don't change it. | Must match the Oura app exactly, trailing slash included |
+| `ALLOWED_USER_ID` | Ask Ava | New UI only. Controls who can sign in. |
 
-Fill in `web/.env.local`:
+**Skipping an optional key?** Delete its placeholder so the line ends at `=` (for example `ANTHROPIC_API_KEY=`). A leftover placeholder counts as a real key, and that feature will fail.
 
-| Variable | Where it comes from |
-|---|---|
-| `VITE_SUPABASE_URL` | Same as `SUPABASE_URL` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → **publishable** key (`sb_publishable_...`). Never put the secret key here. |
+`.env` is gitignored. Never commit it. Delete it, and the message with the keys, when you're done testing.
 
-### Start it
+## Step 4: Start the app
 
-**Streamlit app** (the full check-in):
+With the virtual environment active (Mac: `source .venv/bin/activate`, Windows: `.venv\Scripts\activate`), run:
 
 ```bash
 streamlit run app.py
 ```
 
-Then open http://localhost:8501.
+Open **http://localhost:8501**. Then:
+1. On the **Tonight** tab, answer the three questions.
+2. Add tags, or tap **Suggest tags** if you set an Anthropic key.
+3. Click **Save**.
+4. Open **Past entries** to view, edit, or delete what you saved.
 
-**New UI**: run these in two terminals, both started from the repo root with the venv active.
+<details>
+<summary>Optional: the new UI (two terminals)</summary>
+
+1. Copy the example file: `cp web/.env.example web/.env.local`
+2. Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Get both from Ava.
+3. Start both servers:
 
 ```bash
+# Terminal 1 (repo root, venv active)
 uvicorn api.main:app --reload --port 8000
+
+# Terminal 2
 cd web && npm run dev
 ```
 
-Then open http://localhost:5173. In development, Vite forwards `/api` requests to port 8000.
+4. Open **http://localhost:5173** and sign in with the login Ava gives you.
+</details>
 
-### Try it
-
-**Streamlit app.** There's no sign-in, because it runs on your own machine only.
-- The Tonight tab shows sample nights. Answer the three questions, add tags (or tap **Suggest tags** if you set an Anthropic key), and save.
-- The Past entries tab lists what you saved. From there you can open, edit, or delete an entry.
-- New entries start empty. The sample nights load automatically from `data/sample_nights.json`, so there's nothing to import.
-
-**New UI.** It allows exactly one account, and sign-ups are off. To create that account:
-1. In Supabase, go to **Authentication → Users → Add user → Create new user**. Enter an email and password, and tick **Auto Confirm User**.
-2. Copy the new user's **UID** into `ALLOWED_USER_ID` in `.env`, then restart the API.
-3. At http://localhost:5173, sign in with that email and password. Any other account is refused.
-
-To change the password later without email, run `python scripts/set_password.py`.
-
-### Run the tests
+## Step 5: Run the tests
 
 ```bash
-pytest                       # Python: API, entries, tags, Oura, links (from the repo root)
-cd web && npm test           # React: sign-in and Tonight screen
+pytest                    # from the repo root, venv active
+cd web && npm test        # optional: React tests
 ```
 
-The tests mock Supabase, Oura, and Claude, so they don't need any keys or network access.
+The tests mock Supabase, Oura, and Claude, so they need no keys and no internet.
 
-## Project layout
+## If something breaks
 
-There is no `src/` folder. The Python modules sit at the repo root so both front ends can import them.
-
-| Path | What's there |
+| Problem | Fix |
 |---|---|
-| `app.py` | Streamlit app |
-| `api/` | FastAPI backend for the new UI. It holds every secret. |
-| `web/` | React + TypeScript (Vite) frontend |
-| `entries.py`, `tagger.py`, `oura.py`, `nights.py`, `links.py`, `config.py`, `db.py` | Shared logic: entries, Claude tag suggestions, Oura sign-in and fetch, next-night linking, settings |
-| `supabase/migrations/` | Database tables |
-| `tests/` | pytest suite. The React tests sit next to their components in `web/src/`. |
-| `docs/` | Concept brief, PRD, architecture, backlog, decisions, feature evidence |
+| `command not found: streamlit` or `pytest` | Turn the venv on. Mac: `source .venv/bin/activate`. Windows: `.venv\Scripts\activate` |
+| Windows: "running scripts is disabled" when activating | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again |
+| "Supabase settings missing." | `SUPABASE_URL` or `SUPABASE_KEY` is blank in `.env` |
+| Suggest tags or Connect Oura fails | A `YOUR_..._HERE` placeholder is still in `.env`. Blank it or add a real key. |
+| Oura sign-in fails | The redirect URI must match exactly. Oura also needs an active membership. |
 
-## Privacy
+## More
 
-- **Oura data never goes to Claude or any AI model** (Oura API agreement Sec. 4(d)). Claude sees only your written answers, the questions, and your tag list.
-- **Logs record errors and timestamps only**, never journal text or health values.
-- **Demos and tests use synthetic data.**
-
-## Project docs
-
-| Doc | Description |
-| --- | --- |
-| [Concept brief](docs/01-concept-brief.md) | Pitch, target user, the job the app does, and the biggest unknown |
-| [PRD](docs/02-prd.md) | Product requirements |
-| [Architecture](docs/03-architecture.md) | Stack, request trace, and data flow |
-| [Decisions](docs/decisions/) | Stack and frontend decisions, with reasons |
-| [Backlog](docs/backlog.md) | User stories, what's next, and what was cut |
-| [Changelog](docs/xchangelog.md) | Finished issues with evidence |
+- Code: `app.py` (Streamlit), `api/` (FastAPI), `web/` (React), shared logic in the root `.py` files, tests in `tests/`
+- Docs: [Concept brief](docs/01-concept-brief.md) · [PRD](docs/02-prd.md) · [Architecture](docs/03-architecture.md) · [Backlog](docs/backlog.md) · [Changelog](docs/xchangelog.md)

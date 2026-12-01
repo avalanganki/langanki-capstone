@@ -147,3 +147,9 @@ Found writing the README for CP-M4 (2026-11-28). `requirements.txt` has no versi
 
 ### Streamlit has no sign-in
 Found writing the README for CP-M4 (2026-11-28). The final rubric's edge-case row checks for "logged-out access". The new UI is gated by Supabase sign-in and `ALLOWED_USER_ID`, but `app.py` opens for anyone who can reach port 8501. That's fine while it runs only on localhost, but it matters if Streamlit is the demo path for the final. Either retire Streamlit (US06), or state in the README and test plan that it's local-only by design. Labels: v0.6.0, US06.
+
+### Treat `.env.example` placeholders as unset
+Found writing D12 run instructions (2026-12-01). `.env.example` now uses `YOUR_..._HERE` placeholders, but `config.get` returns any non-empty value, so `tagger.is_configured()` and `oura.is_configured()` count a leftover placeholder as a real key. Suggest tags or Connect Oura then shows up and fails. The README currently tells people to blank skipped keys. Fix: have `config.get` return `""` for values matching `YOUR_*_HERE`, with a unit test. Labels: v0.6.0, US06.
+
+### Let testers use the shared Supabase project
+Raised for D12 (2026-12-01). The README now tells testers to get Supabase keys and a login from Ava instead of making their own project. That conflicts with the PRD's single-user scope note: `ALLOWED_USER_ID` allows one account, and the Streamlit app uses the secret key with no sign-in, so a tester would see every saved entry. Decide how testers get access (a separate demo project with synthetic data only, or multiple allowed users) and update the PRD scope note. Ava owns this. Labels: v0.6.0, US06.
