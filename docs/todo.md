@@ -6,7 +6,7 @@ Items moved from `docs/backlog.md` that we are working on now.
 
 Each item gets its GitHub issue when it starts.
 
-- [ ] Refresh the nightly questions for demo users (v0.7.0, US07). Ava chose "same topics, broader":
+- [ ] #27 Refresh the nightly questions for demo users (v0.7.0, US07), branch `dev/27-refresh-questions`. Ava chose "same topics, broader":
   1. How was your energy today?
   2. Did you have caffeine today? When?
   3. What did you do in the last hour before bed?
