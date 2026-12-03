@@ -4,7 +4,7 @@ import { FROM_OURA, SAMPLE, showValue, type NightsResponse } from '../nights'
 const R = 28
 const CIRCUMFERENCE = 2 * Math.PI * R
 
-function Ring({ label, value }: { label: string; value: number | null }) {
+export function Ring({ label, value }: { label: string; value: number | null }) {
   const missing = value === null || value === undefined
   const fraction = missing ? 0 : Math.min(Math.max(value / 100, 0), 1)
   return (
@@ -32,7 +32,7 @@ function Ring({ label, value }: { label: string; value: number | null }) {
   )
 }
 
-function Plain({ label, value }: { label: string; value: number | null }) {
+export function Plain({ label, value }: { label: string; value: number | null }) {
   const missing = value === null || value === undefined
   return (
     <div className="ring" role="group" aria-label={`${label}: ${showValue(value)}`}>

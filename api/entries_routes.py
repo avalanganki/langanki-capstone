@@ -1,8 +1,8 @@
 """Entry routes for the new UI (issues #19, #24), reusing `entries.py`.
 
 Never log request bodies, answers, tags, or scores. Error messages never include them.
-Each entry carries its next night's Oura scores (#24) for the browser only, never for
-Claude (Oura API agreement Sec. 4(d)).
+Each entry carries the Oura scores of the night before and the night after (#24), for the
+browser only, never for Claude (Oura API agreement Sec. 4(d)).
 """
 
 import datetime
@@ -67,27 +67,33 @@ NOT_CONNECTED = "not_connected"
 
 
 def night_json(link):
-    """One entry's next night: status and date, plus the scores when linked. Missing stays null."""
+    """One linked night: status and date, plus the scores when linked. Missing stays null."""
     out = {"status": link["status"], "night_date": link["night_date"]}
     if link["status"] == links.LINKED:
         out.update({f: link["night"].get(f) for f in nights.VALUE_FIELDS})
     return out
 
 
-def next_nights(client, rows):
-    """{entry id: next_night} for these rows, loading the stored nights once. Never sample data."""
+def linked_nights(client, rows):
+    """{entry id: (night_before, next_night)}, loading the stored nights once. Never sample data.
+
+    The night before is dated the same as the entry (Oura dates a night by the morning it ends);
+    the next night is dated the day after.
+    """
     if oura.load_connection(client) is None:
-        return {r["id"]: {"status": NOT_CONNECTED} for r in rows}
-    found = links.link_entries(rows, links.load_stored_nights(client))
-    return {link["entry"]["id"]: night_json(link) for link in found}
+        return {r["id"]: ({"status": NOT_CONNECTED}, {"status": NOT_CONNECTED}) for r in rows}
+    stored = links.load_stored_nights(client)
+    before = links.link_entries(rows, stored, offset_days=0)
+    after = links.link_entries(rows, stored)
+    return {b["entry"]["id"]: (night_json(b), night_json(a)) for b, a in zip(before, after)}
 
 
 def with_next_nights(client, rows):
-    by_id = next_nights(client, rows)
-    return [to_json(r, by_id[r["id"]]) for r in rows]
+    by_id = linked_nights(client, rows)
+    return [to_json(r, *by_id[r["id"]]) for r in rows]
 
 
-def to_json(row, next_night=None):
+def to_json(row, night_before=None, next_night=None):
     return {
         "id": row["id"],
         "entry_date": str(row["entry_date"]),
@@ -95,6 +101,7 @@ def to_json(row, next_night=None):
         "tags": row.get("tags") or [],
         "suggested_tags": row.get("suggested_tags") or [],
         "tag_sources": [{"tag": t, "source": s} for t, s in entries.tag_sources(row)],
+        "night_before": night_before,
         "next_night": next_night,
     }
 

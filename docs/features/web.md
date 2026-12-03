@@ -148,9 +148,12 @@ What it does:
 - **Tab bar** at the bottom with Tonight and Past entries, with `aria-current="page"` on the current one. Both screens stay mounted, so a half-written check-in survives a tab switch. Past entries reloads its list each time the tab opens, so a new save shows up.
 - **List**, newest first: each row shows the date ("Wed, Jan 5, 2000") and its tags, or "No tags". Above it: "1 entry." or "N entries." Empty: "No entries yet. Save one from Tonight." A load error shows the API's message.
 - **One entry**, with Back to the list:
+  - **a sleep card at the top**, under the date (changed 2026-12-03 at Ava's request, because the one-line next-night text got lost among the answers). It has two rows of the same rings as Tonight (Readiness, Sleep, HRV), with "No data" for a missing score, never 0:
+    - **Night before · woke up Jan 5:** the night dated the same as the entry, which set up the day.
+    - **That night · woke up Jan 6:** the night after, which patterns compare tags with (FR-5).
+    - A row with no scores says "No ring data for this night." or "Not fetched from Oura yet." Not connected: one line, "Connect Oura to see your sleep scores."
   - each question (with its lead-in above it if it's a #22 score question) and the answer in a cocoa card, or "No answer"
   - "Tags: stress, low energy (suggested)", or "Tags: No tags"
-  - the next-night line, worded like Streamlit: the linked scores with "No data" for a missing one, "No ring data for this night.", "Not fetched from Oura yet. Use Refresh Oura data.", or "Connect Oura to see the next night's scores."
 - **Edit:**
   - The date shows as text. One box per saved question, tag pills with add and remove (`TagEditor.tsx`), and Suggest tags when it's on, with the privacy line.
   - Suggest sends only the base questions, never a score question or its lead-in.
@@ -161,13 +164,15 @@ What it does:
 Decided while building:
 - The tab bar is fixed to the bottom, with 56px buttons, and the page has extra bottom padding so nothing hides under it.
 - The tag pills are a new `TagEditor` component. Tonight still has its own copy until #22 merges (backlog: "Tonight: reuse TagEditor").
-- Wording helpers (`formatLongDate`, `countLine`, `tagsLine`, `nextNightLine`, `isBasePair`) live in `src/entries.ts`, with their own tests.
+- Wording helpers (`formatLongDate`, `countLine`, `tagsLine`, `nightMessage`, `isBasePair`) live in `src/entries.ts`, with their own tests.
+- Why both nights (Ava, 2026-12-03): the night before shows how rested she was going into the day, and the night after is what patterns use, so the order of cause and effect stays right. Oura dates a night by the morning it ends, so each row says "woke up <date>" to avoid reading Jan 6 as the night of Jan 6.
+- The card reuses Tonight's `Ring` and `Plain` from `Scores.tsx`. It's dark, not cream, because Past entries may be opened at bedtime (`themes.md`). A mauve border sets it apart from the answer cards.
 
 ### Check 1 (AC1 to AC7): one real session
 
 To do by Ava on http://localhost:5173 in a phone-sized window, with synthetic or her own data and no screenshots of real data. Check each of these:
 - open Past entries
-- open an entry and check the next-night line
+- open an entry and check the sleep card (both nights, and that it stands out from the answers)
 - edit an answer and a tag, then Save changes
 - Cancel an edit
 - delete an entry (try Cancel first)
@@ -179,12 +184,12 @@ To do by Ava on http://localhost:5173 in a phone-sized window, with synthetic or
 - `PastEntries.test.tsx` (22):
   - tab bar: switches screens and keeps a half-written check-in; the list reloads each time the tab opens
   - list: order with dates, tags, and count; "1 entry."; empty; load error
-  - one entry: answers and "No answer"; "(suggested)"; a lead-in; every next-night wording; Back
+  - one entry: answers and "No answer"; "(suggested)"; the sleep card above the answers with both nights' rings and "No data"; a lead-in with not-fetched and no-ring-data rows; the not-connected line; Back
   - edit: the date as text; Save changes body with `null` suggestion; Cancel sends nothing; the blank message keeps edits; Suggest sends only the 3 base pairs and then Save sends the suggestion; suggestions off
   - delete: confirm and Cancel; Yes removes it with the message; the last entry
   - never logs answers, tags, or scores
-- `entries.test.ts` (4): date format, count, every next-night wording, base-pair filter
+- `entries.test.ts` (4): date format, count, each no-scores message, base-pair filter
 
-Proof: making Suggest send every pair fails 2 tests. Sending `[]` instead of `null` for an unused suggestion fails 1. Both were reverted.
+Proof: making Suggest send every pair fails 2 tests. Sending `[]` instead of `null` for an unused suggestion fails 1. Swapping the two nights on the card fails 2. All were reverted.
 
-`npm run build` and `npm run lint` are clean. `pytest -q`: 225 passed.
+`npm run build` and `npm run lint` are clean. `pytest -q`: 227 passed.

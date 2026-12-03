@@ -165,13 +165,13 @@ The "every test passes without real services" AC appears in each issue. The whol
 | AC | Test(s) |
 |---|---|
 | AC1 List newest first with dates, tags, count, or the empty state | `Past entries › list` (4 tests), `Past entries › tab bar` (3 tests) |
-| AC2 Answers, "No answer", "(suggested)", the next night or why it's missing | `Past entries › one entry` (5 tests), `entries helpers › words every next-night state like Streamlit`, `test_next_night_in_every_state`, `test_next_night_not_connected_never_uses_sample_nights` |
-| AC3 Missing score reads "No data", never 0 | `entries helpers › words every next-night state...`, `Past entries › shows answers, No answer, tags with (suggested), and the next night` |
+| AC2 Answers, "No answer", "(suggested)", and a sleep card with the night before and that night, or why scores are missing | `Past entries › one entry` (5 tests), `entries helpers › says why a night has no scores...`, `test_next_night_in_every_state`, `test_night_before_is_dated_the_same_as_the_entry`, `test_night_before_not_connected`, `test_next_night_not_connected_never_uses_sample_nights` |
+| AC3 Missing score reads "No data", never 0 | `Past entries › a sleep card at the top shows the night before and that night...` |
 | AC4 Edit saves new answers and tags, the date doesn't change, Cancel changes nothing | `Past entries › edit` (Save changes, Cancel, all blank, date as text) |
 | AC5 Delete asks first, then removes it with a message | `Past entries › delete` (3 tests) |
 | AC6 Suggest while editing sends only the 3 nightly answers | `Past entries › Suggest tags sends only the 3 base pairs...`, `entries helpers › only base pairs go to Suggest` |
 | AC7 Fits a phone-sized window | Ava's check (not automated) |
-| AC8 Both suites pass with nothing real | `pytest` 225 passed, `npm test` 67 passed; `test_nights_load_once_for_the_whole_list`, `test_next_night_values_are_never_logged`, `Past entries › never logs answers, tags, or scores` |
+| AC8 Both suites pass with nothing real | `pytest` 227 passed, `npm test` 67 passed; `test_nights_load_once_for_the_whole_list`, `test_next_night_values_are_never_logged`, `Past entries › never logs answers, tags, or scores` |
 
 ## Negative and edge cases
 

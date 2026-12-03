@@ -466,3 +466,38 @@ label {
   flex-direction: column;
   gap: 10px;
 }
+/* The sleep card at the top of an entry (#24): stands apart from the answer cards. */
+.sleep-card {
+  background: var(--cocoa);
+  border: 1px solid var(--mauve);
+  border-radius: 6px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sleep-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleep-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--blush);
+}
+.sleep-date {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+.sleep-rings {
+  padding: 0;
+  background: transparent;
+}
+.sleep-message {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--dim);
+}

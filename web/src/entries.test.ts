@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countLine, formatLongDate, isBasePair, nextNightLine } from './entries'
+import { NOT_CONNECTED, countLine, formatLongDate, isBasePair, nightMessage } from './entries'
 
 describe('entries helpers', () => {
   it('formats dates like Streamlit', () => {
@@ -11,18 +11,13 @@ describe('entries helpers', () => {
     expect(countLine(3)).toBe('3 entries.')
   })
 
-  it('words every next-night state like Streamlit', () => {
-    expect(nextNightLine({ status: 'not_connected' })).toBe("Connect Oura to see the next night's scores.")
-    expect(nextNightLine({ status: 'no_ring_data', night_date: '2026-01-06' })).toBe('No ring data for this night.')
-    expect(nextNightLine({ status: 'not_fetched', night_date: '2026-01-06' })).toBe(
-      'Not fetched from Oura yet. Use Refresh Oura data.',
-    )
+  it('says why a night has no scores, or nothing when linked', () => {
+    expect(nightMessage({ status: 'not_connected' })).toBe(NOT_CONNECTED)
+    expect(nightMessage({ status: 'no_ring_data', night_date: '2026-01-06' })).toBe('No ring data for this night.')
+    expect(nightMessage({ status: 'not_fetched', night_date: '2026-01-06' })).toBe('Not fetched from Oura yet.')
     expect(
-      nextNightLine({ status: 'linked', night_date: '2026-01-06', sleep_score: 81, readiness: null, avg_hrv: 52.25 }),
-    ).toBe('Next night (Jan 6): Sleep score 81 · Readiness No data · HRV 52.3 ms')
-    expect(
-      nextNightLine({ status: 'linked', night_date: '2026-01-06', sleep_score: 0, readiness: 70, avg_hrv: null }),
-    ).toBe('Next night (Jan 6): Sleep score 0 · Readiness 70 · HRV No data')
+      nightMessage({ status: 'linked', night_date: '2026-01-06', sleep_score: 81, readiness: null, avg_hrv: 52.25 }),
+    ).toBeNull()
   })
 
   it('only base pairs go to Suggest', () => {

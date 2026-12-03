@@ -1,7 +1,5 @@
 // Saved entries as returned by GET /api/entries (issue #24). Shown to Ava only.
-// Next-night scores are Oura data: never sent to Claude (Oura API agreement Sec. 4(d)).
-import { formatShortDate } from './dates'
-import { showValue } from './nights'
+// The nights before and after are Oura data: never sent to Claude (Oura API agreement Sec. 4(d)).
 
 export type SavedAnswer = {
   question: string
@@ -10,7 +8,8 @@ export type SavedAnswer = {
   lead_in?: string | null
 }
 
-export type NextNight =
+/** One night linked to an entry. Oura dates a night by the morning it ends. */
+export type LinkedNight =
   | { status: 'linked'; night_date: string; sleep_score: number | null; readiness: number | null; avg_hrv: number | null }
   | { status: 'no_ring_data' | 'not_fetched'; night_date: string }
   | { status: 'not_connected' }
@@ -22,7 +21,8 @@ export type Entry = {
   tags: string[]
   suggested_tags: string[]
   tag_sources: { tag: string; source: 'suggested' | 'typed' }[]
-  next_night: NextNight
+  night_before: LinkedNight // dated the same as the entry: the sleep that set up the day
+  next_night: LinkedNight // dated the day after: the sleep after the day, used for patterns
 }
 
 /** "2026-01-05" as "Mon, Jan 5, 2026", like Streamlit's format_date. No time-zone shift. */
@@ -47,23 +47,16 @@ export function tagsLine(entry: Entry): string {
   return `Tags: ${shown.length ? shown.join(', ') : 'No tags'}`
 }
 
-/** The same wording as Streamlit's next_night_line. A missing value reads "No data", never 0. */
-export function nextNightLine(next: NextNight): string {
-  switch (next.status) {
-    case 'not_connected':
-      return "Connect Oura to see the next night's scores."
-    case 'no_ring_data':
-      return 'No ring data for this night.'
-    case 'not_fetched':
-      return 'Not fetched from Oura yet. Use Refresh Oura data.'
-    case 'linked': {
-      const hrv = showValue(next.avg_hrv) + (next.avg_hrv === null ? '' : ' ms')
-      return (
-        `Next night (${formatShortDate(next.night_date)}): Sleep score ${showValue(next.sleep_score)}` +
-        ` · Readiness ${showValue(next.readiness)} · HRV ${hrv}`
-      )
-    }
-  }
+export const NOT_CONNECTED = 'Connect Oura to see your sleep scores.'
+export const NO_RING_DATA = 'No ring data for this night.'
+export const NOT_FETCHED = 'Not fetched from Oura yet.'
+
+/** Why a night has no scores, or null when it's linked. */
+export function nightMessage(night: LinkedNight): string | null {
+  if (night.status === 'not_connected') return NOT_CONNECTED
+  if (night.status === 'no_ring_data') return NO_RING_DATA
+  if (night.status === 'not_fetched') return NOT_FETCHED
+  return null
 }
 
 /** Only the 3 base questions go to Suggest tags: never a score question (#22) or its lead-in. */

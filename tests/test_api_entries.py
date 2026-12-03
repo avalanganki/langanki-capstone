@@ -176,7 +176,7 @@ def test_list_newest_first_with_tag_sources(signed_in):
     assert response.status_code == 200
     items = response.json()["entries"]
     assert [e["entry_date"] for e in items] == ["2026-01-05", "2026-01-04", "2026-01-03"]
-    assert set(items[0]) == {"id", "entry_date", "answers", "tags", "suggested_tags", "tag_sources", "next_night"}
+    assert set(items[0]) == {"id", "entry_date", "answers", "tags", "suggested_tags", "tag_sources", "night_before", "next_night"}
     assert items[0]["tag_sources"] == [
         {"tag": "low energy", "source": "suggested"},
         {"tag": "deadline", "source": "typed"},
@@ -417,3 +417,26 @@ def test_next_night_values_are_never_logged(signed_in, caplog):
     client = connected([stored_row("2026-01-05")], [night("2026-01-06", 81, 79, MARKER_HRV)])
     listed(client)
     assert str(MARKER_HRV) not in caplog.text
+
+
+def listed_before(client):
+    with patch("db.get_client", return_value=client):
+        return {e["entry_date"]: e["night_before"] for e in TestClient(app).get("/api/entries").json()["entries"]}
+
+
+def test_night_before_is_dated_the_same_as_the_entry(signed_in):
+    client = connected(
+        [stored_row("2026-01-06"), stored_row("2026-01-07"), stored_row("2026-01-20")],
+        [night("2026-01-06", 72, 65, MARKER_HRV), night("2026-01-08", 70, 70, 40)],
+    )
+    assert listed_before(client) == {
+        "2026-01-06": {"status": "linked", "night_date": "2026-01-06", "sleep_score": 72, "readiness": 65, "avg_hrv": MARKER_HRV},
+        "2026-01-07": {"status": "no_ring_data", "night_date": "2026-01-07"},
+        "2026-01-20": {"status": "not_fetched", "night_date": "2026-01-20"},
+    }
+    # The same entry's next night is the day after, unchanged.
+    assert listed(client)["2026-01-06"]["night_date"] == "2026-01-07"
+
+
+def test_night_before_not_connected(signed_in):
+    assert listed_before(FakeClient(rows=[stored_row("2026-01-05")])) == {"2026-01-05": {"status": "not_connected"}}

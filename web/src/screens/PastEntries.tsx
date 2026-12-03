@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiDelete, apiGet, apiPost, apiPut } from '../api'
 import { formatToday } from '../dates'
-import { countLine, formatLongDate, isBasePair, nextNightLine, tagsLine, type Entry } from '../entries'
+import { countLine, formatLongDate, isBasePair, tagsLine, type Entry } from '../entries'
 import { mergeTags } from '../tags'
 import { NightSky } from './NightSky'
+import { SleepCard } from './SleepCard'
 import { TagEditor } from './TagEditor'
 import { PRIVACY_LINE, TAGS_OFF } from './Tonight'
 
@@ -181,6 +182,7 @@ export function PastEntries({ active }: { active: boolean }) {
               Back
             </button>
             <h2 className="entry-title">{formatLongDate(entry.entry_date)}</h2>
+            <SleepCard before={entry.night_before} after={entry.next_night} />
             {entry.answers.map((a, i) => (
               <div className="pair" key={i}>
                 {a.lead_in && <p className="lead-in small">{a.lead_in}</p>}
@@ -189,7 +191,6 @@ export function PastEntries({ active }: { active: boolean }) {
               </div>
             ))}
             <p className="entry-line">{tagsLine(entry)}</p>
-            <p className="entry-line">{nextNightLine(entry.next_night)}</p>
 
             {error && (
               <p className="error" role="alert">

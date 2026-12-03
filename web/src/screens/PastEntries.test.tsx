@@ -28,6 +28,7 @@ const NEWER = {
     { tag: 'stress', source: 'typed' },
     { tag: 'low energy', source: 'suggested' },
   ],
+  night_before: { status: 'linked', night_date: '2000-01-05', sleep_score: 72, readiness: 65, avg_hrv: 48 },
   next_night: { status: 'linked', night_date: '2000-01-06', sleep_score: 81, readiness: null, avg_hrv: 52.25 },
 }
 
@@ -43,6 +44,7 @@ const OLDER = {
   tags: [],
   suggested_tags: [],
   tag_sources: [],
+  night_before: { status: 'not_fetched', night_date: '2000-01-04' },
   next_night: { status: 'no_ring_data', night_date: '2000-01-05' },
 }
 
@@ -141,7 +143,7 @@ describe('Past entries', () => {
   })
 
   describe('one entry', () => {
-    it('shows answers, No answer, tags with (suggested), and the next night', async () => {
+    it('shows answers, No answer, and tags with (suggested)', async () => {
       api()
       render(<Tabs />)
       await openEntry(/Wed, Jan 5, 2000/)
@@ -149,7 +151,27 @@ describe('Past entries', () => {
       expect(within(entry).getByText(ANSWER)).toBeInTheDocument()
       expect(within(entry).getByText('No answer')).toBeInTheDocument()
       expect(within(entry).getByText('Tags: stress, low energy (suggested)')).toBeInTheDocument()
-      expect(within(entry).getByText('Next night (Jan 6): Sleep score 81 · Readiness No data · HRV 52.3 ms')).toBeInTheDocument()
+    })
+
+    it('a sleep card at the top shows the night before and that night, with No data for a missing score', async () => {
+      api()
+      render(<Tabs />)
+      await openEntry(/Wed, Jan 5, 2000/)
+      const entry = screen.getByRole('region', { name: 'Wed, Jan 5, 2000' })
+      const card = within(entry).getByRole('region', { name: 'Sleep' })
+      // The card comes before the answers.
+      expect(card.compareDocumentPosition(within(entry).getByText(ANSWER)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+      const before = within(card).getByRole('group', { name: 'Night before, woke up Jan 5' })
+      expect(within(before).getByRole('group', { name: 'Readiness: 65' })).toBeInTheDocument()
+      expect(within(before).getByRole('group', { name: 'Sleep: 72' })).toBeInTheDocument()
+      expect(within(before).getByRole('group', { name: 'HRV (ms): 48' })).toBeInTheDocument()
+
+      const after = within(card).getByRole('group', { name: 'That night, woke up Jan 6' })
+      expect(within(after).getByRole('group', { name: 'Readiness: No data' })).toBeInTheDocument()
+      expect(within(after).getByRole('group', { name: 'Sleep: 81' })).toBeInTheDocument()
+      expect(within(after).getByRole('group', { name: 'HRV (ms): 52.3' })).toBeInTheDocument()
+      expect(within(card).queryByText('0')).not.toBeInTheDocument()
     })
 
     it('shows a lead-in above a score question, No tags, and the no-ring-data line', async () => {
@@ -160,17 +182,18 @@ describe('Past entries', () => {
       expect(screen.getByText(SCORE.question)).toBeInTheDocument()
       expect(screen.getByText('Stiff legs')).toBeInTheDocument()
       expect(screen.getByText('Tags: No tags')).toBeInTheDocument()
-      expect(screen.getByText('No ring data for this night.')).toBeInTheDocument()
+      const card = screen.getByRole('region', { name: 'Sleep' })
+      expect(within(within(card).getByRole('group', { name: 'Night before, woke up Jan 4' })).getByText('Not fetched from Oura yet.')).toBeInTheDocument()
+      expect(within(within(card).getByRole('group', { name: 'That night, woke up Jan 5' })).getByText('No ring data for this night.')).toBeInTheDocument()
     })
 
-    it.each([
-      [{ status: 'not_fetched', night_date: '2000-01-06' }, 'Not fetched from Oura yet. Use Refresh Oura data.'],
-      [{ status: 'not_connected' }, "Connect Oura to see the next night's scores."],
-    ])('words %o', async (next_night, line) => {
-      api([{ ...NEWER, next_night } as Entry])
+    it('not connected: the card shows one line instead of two rows', async () => {
+      api([{ ...NEWER, night_before: { status: 'not_connected' }, next_night: { status: 'not_connected' } } as Entry])
       render(<Tabs />)
       await openEntry(/Wed, Jan 5, 2000/)
-      expect(screen.getByText(line)).toBeInTheDocument()
+      const card = screen.getByRole('region', { name: 'Sleep' })
+      expect(within(card).getByText('Connect Oura to see your sleep scores.')).toBeInTheDocument()
+      expect(within(card).queryByRole('group')).not.toBeInTheDocument()
     })
 
     it('Back returns to the list', async () => {
