@@ -243,3 +243,61 @@ To do by Ava on http://localhost:5173 in a phone-sized window, with synthetic or
 Proof: making Suggest send every pair fails 2 tests. Sending `[]` instead of `null` for an unused suggestion fails 1. Swapping the two nights on the card fails 2. All were reverted.
 
 `npm run build` and `npm run lint` are clean. `pytest -q`: 227 passed.
+
+## Oura settings (issue #25)
+
+Built on 2026-12-03 on `dev/25-oura-settings`.
+
+What it does:
+- **On Tonight, under the scores card** (Ava, 2026-12-03: a way to update Oura data from the Tonight page):
+  - **Connected:** "Last updated Jan 3, 9:14 AM" in the browser's time and a **Refresh** button. Refresh shows "Updating…", then "Updated 14 nights from Oura." The scores and that day's questions both reload. A failure shows Oura's plain message, and the check-in in progress is kept.
+  - **Connected with nothing stored yet:** "No nights from Oura yet." and "Not updated yet.", with Refresh.
+  - **Not connected:** "Connect your Oura ring to see your scores." and **Connect Oura**, instead of the scores card. No sample data, and the questions still work.
+  - **Not configured:** "Oura isn't set up on this server." with no buttons.
+- **The ☰ menu** at the top right on both tabs (Ava, 2026-11-17) opens a "Settings" panel with:
+  - Oura status, the last-updated time, and Refresh Oura data
+  - Connect Oura, or Disconnect. Disconnect asks first: "Disconnect Oura? Your saved nights stay." It then shows "Disconnected from Oura."
+  - Sign out, moved here from the bottom of Tonight
+  - Close
+  - Escape also closes the panel, and focus returns to the ☰ button.
+- **Connect and come back:**
+  - Connect Oura sends the browser to Oura's sign-in page.
+  - Oura sends it back to `/oura/callback/`. The app clears the address bar right away, so the code doesn't stay in it, then posts the code and state to the API. It shows "Connected to Oura." and reloads the status and nights.
+  - Cancelling at Oura shows "Oura connection was cancelled." and sends nothing.
+  - The return step runs once even though React's strict mode runs effects twice in development.
+
+Decided while building:
+- One shared `useOura` hook (`src/oura.ts`) holds the status, the actions, and a version counter. After each connect, refresh, or disconnect, the counter goes up, and Tonight (nights and questions) and Past entries reload.
+- Leaving for Oura goes through `browser.go` so tests can replace it.
+- Sign out moved into the menu. The App test now opens the menu first.
+
+### Ava's setup step (once)
+
+1. At developer.ouraring.com, open the Patterns app and add the redirect URI `http://localhost:5173/oura/callback/`, trailing slash included. Keep the Streamlit one.
+2. In `.env`, add `OURA_WEB_REDIRECT_URI=http://localhost:5173/oura/callback/` (it's also the default), then restart the API.
+
+### Check 1 (AC1 to AC7): with Ava's own ring
+
+To do by Ava on http://localhost:5173, with no screenshots of real data. Check each of these:
+- Refresh from Tonight, and confirm the scores and last-updated time change
+- open the menu from both tabs
+- Disconnect (try Cancel first), and see the Connect prompt with no sample data
+- Connect Oura, sign in, and come back to "Connected to Oura." with a clean address bar
+- start a Connect, cancel at Oura, and see "Oura connection was cancelled."
+
+### Check 2 (AC8): tests
+
+`npm test`: 91 passed (16 new in `Oura.test.tsx`):
+- Tonight: last updated and Refresh; Refresh reloads the scores and questions; a refresh error keeps the check-in; not connected (Connect prompt, no sample data, questions still shown); nothing stored yet; not configured; Connect sends the browser to the API's URL
+- menu: opens from both tabs and closes with Close or Escape, returning focus; Connect instead of Disconnect when not connected; Disconnect confirm and Cancel; Yes, disconnect reloads; Sign out
+- back from Oura: posts the code once in strict mode, clears the address bar, says Connected, and reloads the status; a failed sign-in message; cancelled sends nothing
+- never logs the code, tokens, or scores
+
+Proof:
+- Not clearing the address bar fails 3 tests.
+- Not reloading the nights after an action fails 3.
+- Removing the run-once guard together with the address-bar clearing (so the code would be sent twice) fails the strict-mode test.
+- All were reverted.
+- Rendering in strict mode also caught a wrong assumption in the first version of that test: it counted status loads, and strict mode doubles the first one. The test now checks the order instead.
+
+`npm run build` and `npm run lint` are clean. `pytest -q`: 307 passed.

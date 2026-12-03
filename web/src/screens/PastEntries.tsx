@@ -18,7 +18,7 @@ function message(err: unknown): string {
 }
 
 /** Past entries (issue #24): list, open, edit, and delete, matching Streamlit's tab. */
-export function PastEntries({ active }: { active: boolean }) {
+export function PastEntries({ active, version = 0 }: { active: boolean; version?: number }) {
   const [list, setList] = useState<Load<Entry[]>>({ state: 'loading' })
   const [tagsOn, setTagsOn] = useState(false)
   const [openId, setOpenId] = useState<number | null>(null)
@@ -47,7 +47,7 @@ export function PastEntries({ active }: { active: boolean }) {
     return () => {
       on = false
     }
-  }, [active])
+  }, [active, version])
 
   const entries = list.state === 'ok' ? list.data : []
   const entry = entries.find((e) => e.id === openId)

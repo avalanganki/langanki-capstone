@@ -227,3 +227,36 @@ What it does:
 - `test_night_before_not_connected`
 
 `pytest -q`: 227 passed.
+
+## Oura settings routes (issue #25)
+
+Built on 2026-12-03 on `dev/25-oura-settings`. New `api/oura_routes.py`. Every route needs sign-in.
+
+What it does:
+- `GET /api/oura/status` returns `{"configured", "connected", "last_updated"}`. `last_updated` is the newest `fetched_at` (ISO 8601) or `null`.
+- `POST /api/oura/connect` returns `{"url"}` for Oura's sign-in page, built with the new UI's return address. Not configured: 409 "Oura isn't set up on this server."
+- `POST /api/oura/callback` with `{"code", "state"}` finishes the sign-in and saves the connection.
+  - The code comes in the request body, never a query string, so it never lands in the API's request log.
+  - A state can be used only once. A wrong or expired one is 400 "Sign-in expired or didn't match. Try Connect again." and saves nothing.
+  - Oura unreachable: 503 "Couldn't reach Oura. Try Connect again."
+- `POST /api/oura/refresh` runs `oura.sync_nights` and returns `{"updated", "last_updated"}`.
+  - Not connected or expired: 409 with Oura's plain message.
+  - Busy, denied, or unreachable: 503 with Oura's plain message.
+- `POST /api/oura/disconnect` revokes and removes the connection (204). Saved nights stay, as in Streamlit.
+- The new UI's return address is `OURA_WEB_REDIRECT_URI` (default `http://localhost:5173/oura/callback/`). Streamlit keeps `OURA_REDIRECT_URI`. Both must be registered with Oura.
+- **No sample data in the new UI:** `nights.load_display_nights(client, sample=True)` gets a flag, and `GET /api/nights` passes `sample=False`. Not connected, or connected with nothing stored, returns `{"source": "none", "nights": [], "counted": 0}`. Streamlit keeps sample nights until it's retired.
+- No response or log holds a token, the sign-in code, or a health value.
+
+### Check: tests
+
+- `tests/test_api_oura.py` (26 new):
+  - sign-in required on all five routes, and Oura is never called without it
+  - status when not configured, not connected, connected with a last-updated time, and connected with no nights
+  - connect uses the web return address (default and from settings), never includes the client secret, and is 409 when not configured
+  - callback saves the connection; a real state works once and the second use is 400; a bad state is 400 and saves nothing; Oura unreachable is 503
+  - the code and tokens are never in responses or logs
+  - refresh returns the count and time; every Oura error maps to 409 or 503 with its plain message; a database error is 503 with no secrets logged
+  - disconnect keeps nights, and is fine when not connected
+- `tests/test_api_nights.py`: the two sample-data tests now expect `"none"` and check that sample nights are never loaded, plus a new test that Streamlit's default still uses sample nights.
+
+`pytest -q`: 307 passed.

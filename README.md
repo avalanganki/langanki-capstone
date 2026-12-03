@@ -4,7 +4,7 @@
 
 Patterns is a nightly check-in for Oura ring users. Each night it asks three short questions about your day (caffeine, workouts, stress, and so on). Claude turns your answers into tags, like `late caffeine` or `evening workout`. The app then matches each entry to the **next** night's Oura sleep score, readiness, and HRV, so you can see which habits line up with better or worse nights.
 
-- **No Oura ring?** That's fine. The app shows synthetic sample nights, labeled as sample data.
+- **No Oura ring?** That's fine. The Streamlit app shows synthetic sample nights, labeled as sample data. The new UI never shows sample data; it asks you to connect Oura instead.
 - **Not medical advice.** It shows possible patterns, never causes, and every pattern lists the number of nights it's based on.
 - **Privacy:** Oura data is never sent to Claude or any AI model. Claude sees only your written answers.
 
@@ -58,7 +58,8 @@ cp .env.example .env
 | `SUPABASE_KEY` | Ask Ava (sent by direct message) | **Required.** Lets the app read and write that database |
 | `ANTHROPIC_API_KEY` | Your own key from [console.anthropic.com](https://console.anthropic.com) → API Keys | Optional. Turns on **Suggest tags**. Without it, you type tags yourself. |
 | `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` | Your own app at [developer.ouraring.com](https://developer.ouraring.com/applications) (Daily scope only) | Optional. Connects a real Oura ring. Without them, you get sample nights. |
-| `OURA_REDIRECT_URI` | Already filled in. Don't change it. | Must match the Oura app exactly, trailing slash included |
+| `OURA_REDIRECT_URI` | Already filled in. Don't change it. | Streamlit's return address after Oura sign-in. Must match the Oura app exactly, trailing slash included |
+| `OURA_WEB_REDIRECT_URI` | Already filled in. Don't change it. | New UI's return address after Oura sign-in (`http://localhost:5173/oura/callback/`). Must also be added to the Oura app. |
 | `ALLOWED_USER_ID` | Ask Ava | New UI only. Controls who can sign in. |
 
 **Skipping an optional key?** Delete its placeholder so the line ends at `=` (for example `ANTHROPIC_API_KEY=`). A leftover placeholder counts as a real key, and that feature will fail.
