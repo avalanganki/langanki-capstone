@@ -320,6 +320,18 @@ label {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+/* Score-question lead-in (#22): a plain line above the question, never a judgment. */
+.lead-in {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .skipped {
   margin: 0;
   font-size: 0.875rem;

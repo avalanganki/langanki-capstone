@@ -139,3 +139,53 @@ Done by Claude on 2026-11-12, with synthetic data on a temporary preview page (d
 - save: sends all answers, tags, and `suggested_tags`, then clears; uses the chosen date; 409 keeps everything; the blank message; never logs answers, tags, or scores
 
 `npm run build` and `npm run lint` are clean. `pytest -q`: 218 passed.
+
+## Score-aware questions (issue #22)
+
+Built on 2026-12-03 on `dev/22-score-questions`.
+
+What changed on the Tonight screen:
+- **Entry date moved to the top**, above the questions, because the questions now depend on it.
+- **Questions load from `/api/questions?date=<entry date>`** and reload when the date changes.
+  - Answers are kept by question text, so changing the date keeps the 3 usual answers.
+  - A score answer is kept only if the same score question comes back. Otherwise it's dropped, and it stays dropped if you switch back.
+  - If the questions call fails, its message shows and the 3 usual questions are used (from `src/questions.ts`, which a pytest checks against `entries.QUESTIONS`).
+- **A score question** comes after the 3 usual ones, with its lead-in as a short plain line above it (for example "Your readiness was low this morning."). The lead-in is the answer box's accessible description, and it stays above the answer once answered.
+- **Suggest tags sends only the 3 usual questions and answers.** It never sends the score question, its lead-in, or its answer. The privacy line now reads: "Suggest tags sends only your answers to the three nightly questions, the questions, and your tag list to Anthropic's Claude API, never Oura data, your name, or email. Anthropic deletes API data within 30 days."
+- **Save sends every pair with its `kind` and `lead_in`.**
+
+Score question wording (`questions.py`). Ava approves or changes these at the check-in:
+
+| When | Lead-in | Question |
+|---|---|---|
+| Readiness under 70 | Your readiness was low this morning. | How did your body feel today? |
+| Sleep score under 70 | Your sleep score was low last night. | How did you feel when you woke up? |
+| Readiness 85+ | Your readiness was high this morning. | What stood out about today? |
+| Sleep score 85+ | Your sleep score was high last night. | How did your morning go? |
+
+### Check 1 (AC1 to AC7): one real check-in
+
+To do by Ava, with synthetic or her own data, and no screenshots of real data. Use a morning whose readiness or sleep was under 70 or 85+, and check each of these:
+- the lead-in and the extra question show
+- a mid-range date shows only the 3 usual questions
+- changing the date keeps the usual answers
+- the privacy line has the new wording
+- after Save, the entry opens and edits in Streamlit's Past entries
+
+### Check 2 (AC8): tests
+
+`npm test`: 49 passed (8 new in `Tonight.test.tsx › score questions`):
+- the date comes before the questions and loads that date's questions
+- the lead-in shows above the score question and stays with its answer
+- no lead-in on an ordinary night
+- a date change reloads the questions and keeps the usual answers
+- the score answer is dropped when the question changes and stays dropped when you switch back
+- the Suggest body holds only the 3 usual pairs (no score answer, lead-in, or question)
+- the Save body has `kind` and `lead_in` on every pair
+- a questions error falls back to the 3 usual questions
+
+`src/test/fakeApi.ts` now matches a path with its query first, then without it. Before this, `/api/questions?date=...` got the fake's 404, and the old tests passed only because of the fallback.
+
+Proof: making Suggest send every pair fails 2 tests. Keeping the dropped score answer fails 1. Both were reverted.
+
+`npm run build` and `npm run lint` are clean.

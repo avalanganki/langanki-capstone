@@ -727,3 +727,51 @@ def test_link_follows_edits_and_refresh(oura_settings):
     client.tables["nights"].append({"night_date": "2000-01-03", "sleep_score": 66, "readiness": 61, "avg_hrv": None, "fetched_at": "2000-01-07T08:00:00+00:00"})
     lines = past_lines(client, oura_settings)
     assert "Next night (Jan 3): Sleep score 66 · Readiness 61 · HRV No data" in lines
+
+
+# --- Entries with a score question (issue #22) ---
+
+SCORE_QA = {
+    "question": "How did your body feel today?",
+    "answer": "Stiff legs",
+    "kind": "score",
+    "lead_in": "Your readiness was low this morning.",
+}
+
+
+def score_entry_row():
+    answers = [{**a, "kind": "base", "lead_in": None} for a in QA] + [dict(SCORE_QA)]
+    return {"entry_date": "2026-01-05", "answers": answers, "tags": ["stiff"]}
+
+
+def test_entry_with_score_pair_opens_edits_and_saves(claude_off):
+    client = FakeClient(rows=[score_entry_row()])
+    with patch("db.get_client", return_value=client):
+        at = run_app()
+        assert not at.exception
+        assert "Stiff legs" in body_text(at)
+        at = at.button(key="edit").click().run(timeout=30)
+        assert not at.exception
+        areas = edit_areas(at)
+        assert [a.value for a in areas] == ["Drained", "around 3", "Read", "Stiff legs"]
+        areas[3].input("Loosened up")
+        at = at.button(key="save_changes").click().run(timeout=30)
+        assert not at.exception
+    saved = client.rows[0]["answers"][3]
+    assert saved == {**SCORE_QA, "answer": "Loosened up"}  # kind and lead-in kept
+
+
+def test_edit_suggest_sends_only_base_pairs(claude_off):
+    tags_on(claude_off)
+    client = FakeClient(rows=[score_entry_row()])
+    with patch("db.get_client", return_value=client), patch(
+        "tagger.suggest_tags", return_value=[("low energy", False)]
+    ) as suggest:
+        at = run_app()
+        at = at.button(key="edit").click().run(timeout=30)
+        at = at.button(key="edit_suggest").click().run(timeout=30)
+        assert not at.exception
+    pairs, _ = suggest.call_args.args
+    assert pairs == [(a["question"], a["answer"]) for a in QA]
+    assert "Stiff legs" not in str(suggest.call_args)
+    assert SCORE_QA["lead_in"] not in str(suggest.call_args)
