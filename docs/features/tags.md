@@ -133,3 +133,19 @@ Pending: Ava checks the terminal running her app on port 8501 for answer text (t
 ### Check 2 (AC5): Streamlit Cloud
 
 Done by Ava on 2026-11-05: `ANTHROPIC_API_KEY` added to the Streamlit Community Cloud secrets, and "Suggest tags" worked on the live URL with synthetic answers. Screenshot kept out of the repo.
+
+## Follow-up check against real Claude (issue #23, AC6)
+
+Run 2026-12-03 with `scripts/check_follow_up.py`, model `claude-opus-5-5` at low effort, on the first 5 synthetic nights in `tests/fixtures/tag_cases.json`. Claude saw only the 3 base questions and those answers.
+
+The first attempt that day made no Claude calls and cost nothing: the API key in `.env` was rejected (`401 invalid x-api-key`). Ava replaced the key and the check was rerun.
+
+| Night | Follow-up Claude wrote |
+|---|---|
+| basic (drained, coffee at 8am, read a novel) | Around what time did the drained feeling start this afternoon? |
+| needs question (exhausted, caffeine "around 3", phone in bed) | What was the 3pm caffeine — coffee, tea, or something else? |
+| said no caffeine (energy after a run, no coffee, breathing exercises) | What kind of breathing exercises did you do tonight? |
+| stress, alcohol, late meal (deadline, matcha at noon, wine with a late dinner) | Roughly what time did you finish dinner tonight? |
+| late workout (fine, caffeine blank, gym at 9pm) | How long after the gym did you get into bed? |
+
+Result: 5 of 5 nights got a follow-up. All are under 15 words, neutral, and about something the answers said. None claims a cause or asks about screens, including the night that mentioned scrolling a phone. One assumption: "around 3" was read as 3pm. 5 calls, 2,767 input and 133 output tokens, about $0.0137 in total, or **$0.0027 per night**, under the one-cent target.
