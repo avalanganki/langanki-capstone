@@ -6,7 +6,6 @@ Items moved from `docs/backlog.md` that we are working on now.
 
 Each item gets its GitHub issue when it starts.
 
-- [ ] #26 Suggest tags respects tags already added (v0.4.0, US04, bug), branch `dev/26-suggest-respects-tags`: send the tags already on the entry, tell Claude not to suggest one that means the same, and drop near-duplicates in code. Found by Ava: she typed "less caffeine" and Claude suggested "caffeine".
 - [ ] Refresh the nightly questions for demo users (v0.7.0, US07). Ava chose "same topics, broader":
   1. How was your energy today?
   2. Did you have caffeine today? When?
