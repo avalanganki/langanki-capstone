@@ -66,6 +66,11 @@ As Ava, I want Patterns to look and feel like the Patterns design on my phone (n
 
 Decisions (2026-11-05): Ava chose option B, a separate frontend. React + TypeScript (Vite) talks to a FastAPI backend that reuses the Python modules and holds every secret. Login is Supabase Auth, limited to Ava's account. Streamlit stays until the new UI matches it, then is removed. The prototype is corrected for the project rules: no causal follow-up, no screen-time question, the tag reuse rule, and a night count on every card. Fallback: if it isn't at parity by Nov 19, keep Streamlit for the demo. Decided 2026-11-05: Streamlit is no longer deployed live. It runs locally only until the new UI replaces it; the first live URL is the Render deploy.
 
+Decisions (2026-12-03, Ava): finish the new UI and deploy it as a real app before the Dec 11 Capstone, so nobody needs a local install or a Supabase key.
+- **Two deploys.** Ava's real app on Render (only her account, her real Oura data) and a separate demo copy on its own Render service and its own Supabase project, holding only synthetic data, for graders and classmates. No multi-user code is needed, and Ava's data stays private. Multi-user stays out of scope (PRD).
+- **No sample data in the normal flow.** When Oura isn't connected, the app says "Connect your Oura ring" instead of showing sample nights. The synthetic dataset is used only in the demo deploy, seeded into its database (CLAUDE.md: demos use synthetic data, never real data).
+- **Order:** Past entries screen, Oura settings (connect, refresh, disconnect, sample data removed), the Patterns dashboard tab (US08), deploy both copies, retire Streamlit. If time runs short before Dec 11, the dashboard shrinks to one table.
+
 Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Settings (issue #16, done, see `docs/xchangelog.md`): one `config.py` reads `.env` and environment variables for the Supabase, Oura, and Claude settings. It replaces the `st.secrets` fallbacks in `db.py`, `oura.py`, and `tagger.py`, so the modules no longer import Streamlit.
 - API skeleton (issue #17, done, see `docs/xchangelog.md`): FastAPI app, Supabase access-token check that allows only Ava's account, health route, and pytest with FastAPI's test client.
@@ -75,9 +80,9 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Tonight screen (issue #21, done, see `docs/xchangelog.md`; includes the read-only `GET /api/nights` route, questions one at a time): night-sky header, score rings (sample nights labeled as sample), the three questions, Suggest tags with "New tags" and the privacy line, tag chips, and Save.
 - Past entries screen: list, open, edit, delete, "(suggested)" marks, the "Next night" line, and the "Evening before" tags beside each night (absorbs #15 if not built in Streamlit).
 - Oura settings: connect, refresh with "Last updated", and disconnect. Ava asked 2026-11-17, during the #21 check-in, for a hamburger menu at the side of the Tonight screen to resync Oura data (the scores card showed her real but old nights, because the new UI has no refresh yet). The menu opens a side panel with "Refresh Oura data" and "Last updated", and is the home for connect, disconnect, and sign out. Needs the nights refresh API route (see API routes above).
-- Deploy: one Render web service (confirmed by Ava 2026-11-05) serving the API and the built frontend; secrets in its environment; the new Oura redirect URIs registered.
+- Deploy: one Render web service per copy (confirmed by Ava 2026-11-05; second copy for the demo decided 2026-12-03), each serving the API and the built frontend, with secrets in its environment. The real copy registers its live Oura redirect URI. The demo copy uses its own Supabase project and a seed script for the synthetic entries and nights, with a demo login for graders. Open question for the issue: whether the demo shows Oura connect at all.
 - Retire Streamlit: remove `app.py`, its AppTest tests, and the dependency once the new UI is at parity; update CLAUDE.md's run table.
-- Insights screen: part of trends (FR-6/7), not this story.
+- Insights screen: now the Patterns dashboard tab, US08.
 
 ## v0.7.0
 
@@ -89,7 +94,26 @@ Why now (2026-11-28): FR-2 was put off three times: 3 fixed questions "until FR-
 Decisions (2026-11-28, Ava): Both pieces are wanted, not one or the other. App code picks at most one score question from a fixed set: low is under 70, great is 85 or higher, HRV is not a trigger, and only real Oura nights count. The score question, its lead-in, and its answer never go to Claude, because a question that only appears on certain nights reveals Oura-derived information. Claude may add one follow-up written only from the 3 base questions and answers, or none, and it fails quietly. Built in the React UI; Streamlit only has to keep opening those entries.
 
 - Score questions: one extra question with a plain lead-in on low or great nights; the entry date moves above the questions. Issue #22, see `docs/todo.md`.
-- Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23, see `docs/todo.md`.
+- Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23. Parked 2026-12-03 (Ava) until after the Dec 11 Capstone, so the UI and deploy come first.
+
+## v0.8.0
+
+### US08 Patterns dashboard
+As Ava, I want a Patterns tab that shows my Oura scores next to my tags, so I can see which habits line up with better or worse nights without reading each entry. Source: PRD FR-6 (Should) and FR-7 (Should).
+
+Decisions (2026-12-03, Ava): a separate tab beside Tonight and Past entries, in the new UI only.
+
+Rules it must follow (CLAUDE.md, PRD):
+- App code computes every number. Nothing on this tab, and nothing derived from scores, ever goes to Claude (Oura API agreement Sec. 4(d)).
+- Every number shows how many nights it's based on.
+- Wording is from fixed templates and never says a habit causes a score, e.g. "Nights after late caffeine: average sleep score 71 (6 nights). Other nights: 80 (18 nights)."
+- Each entry pairs with the next night (`links.py`). Nights with no ring data are left out, and out of the count.
+- Not medical advice: the tab carries the same "possible patterns, never causes" note as the README.
+
+Planned pieces (each becomes an issue when moved to `docs/todo.md`):
+- Tag cards: for each tag, the next night's average sleep score, readiness, and HRV on tagged nights vs. other nights, each with its night count. A minimum night count before a card shows (to decide in the issue).
+- Trend chart: sleep score and readiness over time, with tagged nights marked.
+- Related: "Merge old tags saved under different names" and "Off-topic answers" (Unscheduled) affect the counts; decide in the issue whether either comes first.
 
 ## Unscheduled
 
@@ -152,7 +176,7 @@ Found writing the README for CP-M4 (2026-11-28). The final rubric's edge-case ro
 Found writing D12 run instructions (2026-12-01). `.env.example` now uses `YOUR_..._HERE` placeholders, but `config.get` returns any non-empty value, so `tagger.is_configured()` and `oura.is_configured()` count a leftover placeholder as a real key. Suggest tags or Connect Oura then shows up and fails. The README currently tells people to blank skipped keys. Fix: have `config.get` return `""` for values matching `YOUR_*_HERE`, with a unit test. Labels: v0.6.0, US06.
 
 ### Let testers use the shared Supabase project
-Raised for D12 (2026-12-01). The README now tells testers to get Supabase keys and a login from Ava instead of making their own project. That conflicts with the PRD's single-user scope note: `ALLOWED_USER_ID` allows one account, and the Streamlit app uses the secret key with no sign-in, so a tester would see every saved entry. Decide how testers get access (a separate demo project with synthetic data only, or multiple allowed users) and update the PRD scope note. Ava owns this. Labels: v0.6.0, US06.
+Raised for D12 (2026-12-01). The README now tells testers to get Supabase keys and a login from Ava instead of making their own project. That conflicts with the PRD's single-user scope note: `ALLOWED_USER_ID` allows one account, and the Streamlit app uses the secret key with no sign-in, so a tester would see every saved entry. Decide how testers get access (a separate demo project with synthetic data only, or multiple allowed users) and update the PRD scope note. Ava owns this. Labels: v0.6.0, US06. **Decided 2026-12-03 (Ava): a separate demo deploy with its own Supabase project and synthetic data (US06 decisions). The README's "Ask Ava for keys" step goes away once the demo URL exists.**
 
 ### App test can time out on a fresh clone's first run
 Found in the D12 fresh-clone test (2026-12-03). In a brand-new venv, the first `pytest` run had 1 failure (`test_app_shows_title_and_sample_nights`, RuntimeError from Streamlit's AppTest), with 219 passed in 29s. The same test passed alone, and a second full run passed 220/220 in 5.5s. Likely the first cold import (compiling packages) went past the 30s AppTest timeout in `tests/test_app.py` `run_app()`. A grader on a fresh clone could see this. Fix: raise the timeout or warm the import once before the app tests. Labels: v0.6.0, US06.
