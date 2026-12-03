@@ -305,6 +305,23 @@ describe('Past entries', () => {
       expect((sentBody(fetchMock, 'PUT', '/api/entries/1') as { suggested_tags: string[] }).suggested_tags).toEqual(['sore'])
     })
 
+    it('Suggest tags includes a saved follow-up, marked as one (#23)', async () => {
+      const FOLLOW = 'How long was the run?'
+      const withFollow = { ...NEWER, answers: [...NEWER.answers, { question: FOLLOW, answer: '40 minutes', kind: 'follow_up', lead_in: null }] }
+      const fetchMock = api([withFollow as Entry], { 'POST /api/tags/suggest': { status: 200, body: { tags: [] } } })
+      render(<Tabs />)
+      await openEntry(/Wed, Jan 5, 2000/)
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+      await vi.waitFor(() => expect(sentBody(fetchMock, 'POST', '/api/tags/suggest')).toBeDefined())
+      expect((sentBody(fetchMock, 'POST', '/api/tags/suggest') as { pairs: unknown[] }).pairs).toEqual([
+        { question: Q1, answer: ANSWER },
+        { question: Q2, answer: '' },
+        { question: Q3, answer: 'Reading' },
+        { question: FOLLOW, answer: '40 minutes', kind: 'follow_up' },
+      ])
+    })
+
     it('without a Claude key, says suggestions are off', async () => {
       api(undefined, { 'GET /api/tags/status': { status: 200, body: { on: false } } })
       render(<Tabs />)

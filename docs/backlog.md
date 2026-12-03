@@ -121,7 +121,7 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 Found while closing US06 Frontend skeleton (#18), 2026-11-12. Outlook was down, so Ava signed in by password (#20) and the magic-link email was never received end to end. Its code is covered by tests. Once email works, send a link from http://localhost:5173, open it, and confirm the Tonight header with "Signed in." Record the result in `docs/features/web.md`. Labels: v0.6.0, US06.
 
 ### Question generation: don't ask about screen use
-Scheduled in US07 Follow-up, issue #23 (2026-11-28).
+Scheduled in US07 Follow-up, issue #23 (2026-11-28). **Built in #23 (2026-12-03):** the follow-up prompt forbids screens, phones, and screen time, and code drops any follow-up that mentions them.
 Found in `docs/notes.md` (Oct 1, item 3). Ava answers on a screen, so a question like "what time did you stop looking at screens?" doesn't work. The Claude prompt for nightly questions should steer away from screen-time questions. Pick up with the question-generation story (FR-2).
 
 ### Drop the `test_entries` hello-world table
@@ -146,7 +146,7 @@ Found with the decision above. If Ava types her readiness or sleep score into an
 Found planning US04. The venv runs Python 3.9.6, so `pip` installs the last 0.x `anthropic` SDK; 1.x needs Python 3.10+. Upgrade the local venv and pin the Streamlit Cloud Python version, then move to `anthropic` 1.x.
 
 ### Claude follow-up questions
-Decided yes by Ava 2026-11-28; scheduled as US07 Follow-up, issue #23.
+Decided yes by Ava 2026-11-28; scheduled as US07 Follow-up, issue #23. **Built in #23 (2026-12-03).**
 Found planning US04. PRD section 7 says Claude *may* add a follow-up based only on written answers; the architecture doc gives Claude only tag extraction. Ava to decide whether follow-ups are wanted before FR-2 work.
 
 ### Merge old tags saved under different names

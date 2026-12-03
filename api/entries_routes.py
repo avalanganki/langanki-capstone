@@ -31,7 +31,7 @@ router = APIRouter(prefix="/api", dependencies=[Depends(require_user)])
 class Pair(BaseModel):
     question: str
     answer: str
-    kind: Literal["base", "score"] = "base"
+    kind: Literal["base", "score", "follow_up"] = "base"
     lead_in: Optional[str] = None
 
 
@@ -54,7 +54,9 @@ def normalize_tags(tags):
 
 
 def is_valid_pair(p):
-    """A base question with no lead-in, or a score question with its own lead-in."""
+    """A base question with no lead-in, a score question with its own lead-in, or a follow-up (#23)."""
+    if p.kind == "follow_up":
+        return p.lead_in is None and questions.is_follow_up_text(p.question)
     if p.question in entries.QUESTIONS:
         return p.kind == "base" and p.lead_in is None
     return p.kind == "score" and questions.LEAD_INS.get(p.question) == p.lead_in
@@ -63,7 +65,13 @@ def is_valid_pair(p):
 def check_questions(pairs):
     asked = [p.question for p in pairs]
     score_pairs = [p for p in pairs if p.kind == "score"]
-    if len(set(asked)) != len(asked) or len(score_pairs) > 1 or not all(is_valid_pair(p) for p in pairs):
+    follow_ups = [p for p in pairs if p.kind == "follow_up"]
+    if (
+        len(set(asked)) != len(asked)
+        or len(score_pairs) > 1
+        or len(follow_ups) > 1
+        or not all(is_valid_pair(p) for p in pairs)
+    ):
         raise HTTPException(status_code=400, detail=UNKNOWN_QUESTION)
 
 

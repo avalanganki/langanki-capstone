@@ -12,6 +12,7 @@ import anthropic
 from pydantic import BaseModel, ValidationError
 
 import config
+import questions
 from entries import QUESTIONS
 
 MODEL = "claude-opus-5-5"
@@ -108,9 +109,19 @@ Rules:
 - Return every tag that applies, and nothing else."""
 
 
-def build_prompt(pairs, known):
-    """Return (system, user_text). Raises ValueError if a question isn't one of the fixed ones."""
+def build_prompt(pairs, known, follow_up=None):
+    """Return (system, user_text). Raises ValueError if a question isn't one of the fixed ones.
+
+    follow_up is an optional (question, answer) from #23: Claude wrote it from the base answers
+    only, so it carries no Oura information. A score question or lead-in is refused here too.
+    """
     kept = _clean_pairs(pairs)
+    if follow_up is not None:
+        question, answer = follow_up
+        if not questions.is_follow_up_text(question):
+            raise ValueError("Not a follow-up question.")
+        if answer and answer.strip():
+            kept.append((question, answer.strip()))
     lines = [f"- {t}: {SEED_TAGS[t]}" if t in SEED_TAGS else f"- {t}" for t in known]
     system = SYSTEM.format(known="\n".join(lines))
     user = "\n\n".join(
@@ -119,9 +130,9 @@ def build_prompt(pairs, known):
     return system, user
 
 
-def suggest_tags(pairs, known, client=None):
+def suggest_tags(pairs, known, client=None, follow_up=None):
     """Return [(tag, is_new)]: known tags first in known-list order, then new tags."""
-    system, user = build_prompt(pairs, known)
+    system, user = build_prompt(pairs, known, follow_up)
     if not user:
         return []
     client = client or get_client()

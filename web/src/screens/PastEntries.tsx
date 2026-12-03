@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiDelete, apiGet, apiPost, apiPut } from '../api'
 import { formatToday } from '../dates'
-import { countLine, formatLongDate, isBasePair, tagsLine, type Entry } from '../entries'
+import { countLine, formatLongDate, isBasePair, isFollowUp, tagsLine, type Entry } from '../entries'
 import { mergeTags } from '../tags'
 import { NightSky } from './NightSky'
 import { SleepCard } from './SleepCard'
@@ -87,11 +87,16 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
     setSuggestError('')
     setNewTags([])
     try {
-      // Only the 3 base questions and their answers: never a score question, its lead-in, or scores.
+      // The 3 base questions and their answers, plus a follow-up if there is one (#23): never a
+      // score question, its lead-in, or scores.
       const pairs = e.answers
         .map((a, i) => ({ a, i }))
-        .filter(({ a }) => isBasePair(a))
-        .map(({ a, i }) => ({ question: a.question, answer: answers[i] ?? '' }))
+        .filter(({ a }) => isBasePair(a) || isFollowUp(a))
+        .map(({ a, i }) =>
+          isFollowUp(a)
+            ? { question: a.question, answer: answers[i] ?? '', kind: 'follow_up' as const }
+            : { question: a.question, answer: answers[i] ?? '' },
+        )
       const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', { pairs })
       const found = result.tags.map((t) => t.tag)
       setTags((prev) => mergeTags(prev, found))

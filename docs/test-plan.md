@@ -199,6 +199,17 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC7 No token, code, or score in logs | `Oura settings › never logs the sign-in code, tokens, or scores`, `test_callback_never_logs_or_returns_the_code_or_tokens`, `test_every_route_needs_sign_in` |
 | AC8 Both suites pass with nothing real | `pytest` 307 passed, `npm test` 91 passed |
 
+### #23 Claude follow-up
+| AC | Test(s) |
+|---|---|
+| AC1 One short follow-up about what I wrote, answer or skip | `Claude follow-up › appears after the usual questions...`, `› shows "One more question…"...`, `test_returns_the_question`, `test_output_checks` |
+| AC2 Claude off, slow, or failing goes to tags; Save works | `Claude follow-up › no follow-up goes straight to tags`, `› a timeout goes to tags...`, `› an error goes to tags...`, `› is not asked for when Claude is off`, `test_no_key_is_null`, `test_claude_error_is_null_and_logs_only_the_type` (3 cases) |
+| AC3 Neutral, never causal, never about screens | `test_prompt_rules`, `test_output_checks` (screen, causal, medical cases), plus the real-Claude check (AC6) |
+| AC4 Claude gets only the 3 usual questions and answers | `Claude follow-up › sends only the 3 usual pairs...`, `test_prompt_holds_only_the_base_pairs`, `test_score_text_is_refused_before_claude`, `test_anything_but_base_pairs_is_400_before_claude` (5 cases) |
+| AC5 Saved with the entry, opens in Past entries, Suggest can use it | `Claude follow-up › Save stores the follow-up...`, `Past entries › Suggest tags includes a saved follow-up...`, `test_save_and_edit_a_follow_up_pair`, `test_save_refuses_a_bad_follow_up` (5), `test_suggest_accepts_one_follow_up`, `test_suggest_refuses_before_claude` (4), `test_suggest_real_tagger_includes_the_follow_up` |
+| AC6 5 synthetic nights against real Claude: sensible, under a cent a night | `scripts/check_follow_up.py` (run by hand; results in `docs/features/tags.md`) |
+| AC7 Both suites pass with nothing real | `pytest` 361 passed, `npm test` 102 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:
