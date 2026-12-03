@@ -49,4 +49,6 @@ Completed items moved from `docs/todo.md`.
 
 - [x] #23 US07 Claude follow-up: one short neutral follow-up after the usual questions, written from the 3 base answers only, or none; optional, never blocks Save; Suggest tags may use it. Merged 2026-12-03. Ava did a real check-in ("Worked well!", "I liked the follow ups"). Real-Claude check: 5 of 5 synthetic nights got a sensible follow-up at $0.0027 a night. Main after merge: `pytest` 361 passed, `npm test` 102 passed. Evidence: `docs/features/web.md`, `docs/features/backend.md`, `docs/features/tags.md`. Closes out US07 with #22.
 
+- [x] #27 US07 New nightly questions and no alcohol: "How was your energy today?", "Did you have caffeine today? When?", "What did you do in the last hour before bed?"; old entries keep their wording and still work; alcohol removed from seed tags, prompt, synthetic data, and the PRD. Merged 2026-12-03 at Ava's request; her AC1 and AC2 look in the app was not recorded. Real-Claude tag check: 12 of 12 at $0.0036 a night. Main after merge: `pytest` 384 passed, `npm test` 112 passed. Evidence: `docs/features/tags.md`
+
 Combined `main` after both merges: `pytest` 280 passed, `npm test` 75 passed, build and lint clean.
