@@ -2,11 +2,22 @@ import datetime
 
 from postgrest.exceptions import APIError
 
+# Tonight's 3 base questions (#27, Ava 2026-12-03): same topics, broader, so anyone in a demo can answer.
 QUESTIONS = (
+    "How was your energy today?",
+    "Did you have caffeine today? When?",
+    "What did you do in the last hour before bed?",
+)
+
+# The wording before #27. Old entries keep it, and still open, edit, save, and get tag suggestions.
+LEGACY_QUESTIONS = (
     "How was your energy this afternoon?",
     "When was your last caffeine today?",
     "How did you wind down tonight?",
 )
+
+# Every base question an entry may hold: checks that must accept old entries use this.
+BASE_QUESTIONS = QUESTIONS + LEGACY_QUESTIONS
 
 UNIQUE_VIOLATION = "23505"
 

@@ -1,4 +1,4 @@
-// Tonight's questions (issue #22). The API sends them; these are only the fallback for when
+// Tonight's questions (issues #22, #27: new wording 2026-12-03). The API sends them; these are only the fallback for when
 // /api/questions fails. They must match `entries.QUESTIONS` exactly (tests/test_questions.py checks).
 
 export type Question = {
@@ -13,7 +13,7 @@ export const FOLLOW_UP_NOTE = 'Written by Claude from your answers to the three 
 export const followUpWait = { ms: 5000 }
 
 export const BASE_QUESTIONS: Question[] = [
-  'How was your energy this afternoon?',
-  'When was your last caffeine today?',
-  'How did you wind down tonight?',
+  'How was your energy today?',
+  'Did you have caffeine today? When?',
+  'What did you do in the last hour before bed?',
 ].map((question) => ({ question, lead_in: null, kind: 'base' }))

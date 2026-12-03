@@ -5,9 +5,9 @@ type Reply = { status: number; body?: unknown }
 type Handler = Reply | ((body: unknown) => Reply | Promise<Reply>) // a Promise can be slow, or never settle
 
 export const QUESTIONS = [
-  'How was your energy this afternoon?',
-  'When was your last caffeine today?',
-  'How did you wind down tonight?',
+  'How was your energy today?',
+  'Did you have caffeine today? When?',
+  'What did you do in the last hour before bed?',
 ]
 
 export const QUESTION_LIST = QUESTIONS.map((question) => ({ question, lead_in: null, kind: 'base' }))

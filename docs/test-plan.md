@@ -219,6 +219,16 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC4 Claude gets only answers, questions, known tags, added tags | `test_prompt_lists_added_tags_and_the_rule` (added tags in the user message as data), plus the existing #22 and #23 Suggest guards |
 | AC5 Both suites pass with nothing real | `pytest` 375 passed, `npm test` 112 passed |
 
+### #27 New nightly questions, no alcohol
+| AC | Test(s) |
+|---|---|
+| AC1 Tonight shows the three new questions | `test_new_wording`, `test_tonight_asks_only_the_new_wording`, `test_streamlit_old_entry_opens_edits_and_suggests` (Tonight labels), `test_web_fallback_matches_base_questions`, all `Tonight` Vitest tests with the new wording |
+| AC2 Old entries open, edit, save, and get tag suggestions | `test_old_entry_opens_edits_and_saves`, `test_old_entry_gets_tag_suggestions`, `test_streamlit_old_entry_opens_edits_and_suggests` |
+| AC3 Nothing mentions alcohol | `test_no_alcohol_in_seed_tags_or_prompt`, `test_no_alcohol_anywhere_in_code_tests_or_fixtures` |
+| AC4 Score question and follow-up still behave | `test_old_wording_cannot_pose_as_a_follow_up`, `test_score_question_still_refused_with_old_wording`, plus all #22 and #23 tests |
+| AC5 Real-Claude tag check still matches | `scripts/check_tags.py` (run by hand, with Ava's OK) |
+| AC6 Both suites pass with nothing real | `pytest` 384 passed, `npm test` 112 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

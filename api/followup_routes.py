@@ -30,7 +30,7 @@ class FollowUpRequest(BaseModel):
 @router.post("/follow-up")
 def follow_up(body: FollowUpRequest):
     # Checked before anything else, so nothing but the 3 base questions ever reaches Claude.
-    if any(p.question not in entries.QUESTIONS or p.kind != "base" or p.lead_in is not None for p in body.pairs):
+    if any(p.question not in entries.BASE_QUESTIONS or p.kind != "base" or p.lead_in is not None for p in body.pairs):
         raise HTTPException(status_code=400, detail=UNKNOWN_QUESTION)
     if all(not p.answer.strip() for p in body.pairs) or not tagger.is_configured():
         return {"question": None}

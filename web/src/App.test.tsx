@@ -32,7 +32,7 @@ describe('App', () => {
     resetSupabase(fakeSession)
     fetchMock = fakeApi()
     render(<App />)
-    expect(await screen.findByText('How was your energy this afternoon?')).toBeInTheDocument()
+    expect(await screen.findByText('How was your energy today?')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tonight' })).toBeInTheDocument()
     expect(fetchMock.mock.calls[0][0]).toBe('/api/me')
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(`Bearer ${TOKEN}`)
@@ -54,7 +54,7 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByText("Couldn't check sign-in. Try again.")).toBeInTheDocument()
     expect(auth.signOut).not.toHaveBeenCalled()
-    expect(screen.queryByText('How was your energy this afternoon?')).not.toBeInTheDocument()
+    expect(screen.queryByText('How was your energy today?')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1) // no Tonight data is loaded until the account check passes
   })
 
@@ -62,7 +62,7 @@ describe('App', () => {
     resetSupabase(fakeSession)
     fetchMock = fakeApi()
     render(<App />)
-    await screen.findByText('How was your energy this afternoon?')
+    await screen.findByText('How was your energy today?')
     await userEvent.click(screen.getByRole('button', { name: 'Menu' })) // Sign out lives in the menu (#25)
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(auth.signOut).toHaveBeenCalled()
@@ -93,7 +93,7 @@ describe('App', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'synthetic-pass-123')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByText('How was your energy this afternoon?')).toBeInTheDocument()
+    expect(await screen.findByText('How was your energy today?')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tonight' })).toBeInTheDocument()
   })
 })

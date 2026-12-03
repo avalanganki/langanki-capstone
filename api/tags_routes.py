@@ -34,7 +34,7 @@ def suggest(body: SuggestRequest):
     # One follow-up (#23) may come along: Claude wrote it from the base answers only.
     base = [p for p in body.pairs if p.kind != "follow_up"]
     follow_ups = [p for p in body.pairs if p.kind == "follow_up"]
-    if any(p.question not in entries.QUESTIONS or p.kind != "base" or p.lead_in is not None for p in base):
+    if any(p.question not in entries.BASE_QUESTIONS or p.kind != "base" or p.lead_in is not None for p in base):
         raise HTTPException(status_code=400, detail=UNKNOWN_QUESTION)
     if len(follow_ups) > 1 or any(p.lead_in is not None or not questions.is_follow_up_text(p.question) for p in follow_ups):
         raise HTTPException(status_code=400, detail=UNKNOWN_QUESTION)
