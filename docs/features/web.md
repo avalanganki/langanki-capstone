@@ -139,3 +139,52 @@ Done by Claude on 2026-11-12, with synthetic data on a temporary preview page (d
 - save: sends all answers, tags, and `suggested_tags`, then clears; uses the chosen date; 409 keeps everything; the blank message; never logs answers, tags, or scores
 
 `npm run build` and `npm run lint` are clean. `pytest -q`: 218 passed.
+
+## Past entries screen (issue #24)
+
+Built on 2026-12-03 on `dev/24-past-entries`. It matches Streamlit's Past entries tab, so Streamlit can be retired later.
+
+What it does:
+- **Tab bar** at the bottom with Tonight and Past entries, with `aria-current="page"` on the current one. Both screens stay mounted, so a half-written check-in survives a tab switch. Past entries reloads its list each time the tab opens, so a new save shows up.
+- **List**, newest first: each row shows the date ("Wed, Jan 5, 2000") and its tags, or "No tags". Above it: "1 entry." or "N entries." Empty: "No entries yet. Save one from Tonight." A load error shows the API's message.
+- **One entry**, with Back to the list:
+  - each question (with its lead-in above it if it's a #22 score question) and the answer in a cocoa card, or "No answer"
+  - "Tags: stress, low energy (suggested)", or "Tags: No tags"
+  - the next-night line, worded like Streamlit: the linked scores with "No data" for a missing one, "No ring data for this night.", "Not fetched from Oura yet. Use Refresh Oura data.", or "Connect Oura to see the next night's scores."
+- **Edit:**
+  - The date shows as text. One box per saved question, tag pills with add and remove (`TagEditor.tsx`), and Suggest tags when it's on, with the privacy line.
+  - Suggest sends only the base questions, never a score question or its lead-in.
+  - Save changes sends the answers in their saved order, the tags, and `suggested_tags` (`null` if Suggest wasn't used, which keeps the stored suggestion). It then shows "Updated your entry for 2000-01-05."
+  - Cancel changes nothing. A 400 shows the API's message and keeps the edits.
+- **Delete:** "Delete your entry for 2000-01-05? This can't be undone." with Yes, delete and Cancel. Yes removes it and shows "Deleted your entry for 2000-01-05.", which still shows above the empty state after the last entry.
+
+Decided while building:
+- The tab bar is fixed to the bottom, with 56px buttons, and the page has extra bottom padding so nothing hides under it.
+- The tag pills are a new `TagEditor` component. Tonight still has its own copy until #22 merges (backlog: "Tonight: reuse TagEditor").
+- Wording helpers (`formatLongDate`, `countLine`, `tagsLine`, `nextNightLine`, `isBasePair`) live in `src/entries.ts`, with their own tests.
+
+### Check 1 (AC1 to AC7): one real session
+
+To do by Ava on http://localhost:5173 in a phone-sized window, with synthetic or her own data and no screenshots of real data. Check each of these:
+- open Past entries
+- open an entry and check the next-night line
+- edit an answer and a tag, then Save changes
+- Cancel an edit
+- delete an entry (try Cancel first)
+- nothing scrolls sideways
+
+### Check 2 (AC8): tests
+
+`npm test`: 67 passed (26 new):
+- `PastEntries.test.tsx` (22):
+  - tab bar: switches screens and keeps a half-written check-in; the list reloads each time the tab opens
+  - list: order with dates, tags, and count; "1 entry."; empty; load error
+  - one entry: answers and "No answer"; "(suggested)"; a lead-in; every next-night wording; Back
+  - edit: the date as text; Save changes body with `null` suggestion; Cancel sends nothing; the blank message keeps edits; Suggest sends only the 3 base pairs and then Save sends the suggestion; suggestions off
+  - delete: confirm and Cancel; Yes removes it with the message; the last entry
+  - never logs answers, tags, or scores
+- `entries.test.ts` (4): date format, count, every next-night wording, base-pair filter
+
+Proof: making Suggest send every pair fails 2 tests. Sending `[]` instead of `null` for an unused suggestion fails 1. Both were reverted.
+
+`npm run build` and `npm run lint` are clean. `pytest -q`: 225 passed.

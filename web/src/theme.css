@@ -371,3 +371,98 @@ label {
   outline: 2px solid var(--rose);
   outline-offset: 2px;
 }
+
+/* Tab bar and Past entries (issue #24). */
+.with-tabbar {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--night);
+  border-top: 1px solid var(--field-border);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+.tabbar-item {
+  flex: 1;
+  min-height: 56px;
+  background: transparent;
+  border: none;
+  border-top: 2px solid transparent;
+  color: var(--placeholder);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.tabbar-item[aria-current='page'] {
+  color: var(--blush);
+  border-top-color: var(--rose);
+}
+.tabbar-item:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+}
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.entry-row {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--cocoa);
+  color: var(--blush);
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.entry-row:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+.entry-date {
+  font-size: 1rem;
+}
+.entry-tags {
+  font-size: 0.8125rem;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.entry-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.375rem;
+  color: var(--blush);
+}
+.entry-line {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--blush);
+  overflow-wrap: anywhere;
+}
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

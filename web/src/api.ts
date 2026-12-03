@@ -54,3 +54,13 @@ export function apiGet<T = unknown>(path: string): Promise<T> {
 export function apiPost<T = unknown>(path: string, body: unknown): Promise<T> {
   return request<T>('POST', path, body)
 }
+
+/** PUT JSON to an API path with the signed-in user's access token. Never logs the body or token. */
+export function apiPut<T = unknown>(path: string, body: unknown): Promise<T> {
+  return request<T>('PUT', path, body)
+}
+
+/** DELETE an API path with the signed-in user's access token. */
+export function apiDelete(path: string): Promise<void> {
+  return request<void>('DELETE', path)
+}

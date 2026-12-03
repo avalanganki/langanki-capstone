@@ -180,3 +180,6 @@ Raised for D12 (2026-12-01). The README now tells testers to get Supabase keys a
 
 ### App test can time out on a fresh clone's first run
 Found in the D12 fresh-clone test (2026-12-03). In a brand-new venv, the first `pytest` run had 1 failure (`test_app_shows_title_and_sample_nights`, RuntimeError from Streamlit's AppTest), with 219 passed in 29s. The same test passed alone, and a second full run passed 220/220 in 5.5s. Likely the first cold import (compiling packages) went past the 30s AppTest timeout in `tests/test_app.py` `run_app()`. A grader on a fresh clone could see this. Fix: raise the timeout or warm the import once before the app tests. Labels: v0.6.0, US06.
+
+### Tonight: reuse TagEditor
+Found building #24 (2026-12-03). Past entries' edit form uses a new `web/src/screens/TagEditor.tsx` for the tag pills and "Add a tag". Tonight still has its own copy of the same markup. It wasn't switched in #24 to avoid a merge conflict with #22, which also changes `Tonight.tsx`. After #22 merges, make Tonight use `TagEditor`, keeping its tests passing unchanged. Labels: v0.6.0, US06.

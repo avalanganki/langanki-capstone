@@ -5,7 +5,7 @@ import { isConfigured, supabase } from './supabase'
 import { formatToday } from './dates'
 import { NightSky } from './screens/NightSky'
 import { SignIn } from './screens/SignIn'
-import { Tonight } from './screens/Tonight'
+import { Tabs } from './screens/Tabs'
 
 export const NOT_ALLOWED = "This account can't use Patterns."
 export const NOT_SET_UP = "Sign-in isn't set up yet. Add the Supabase settings to web/.env.local."
@@ -79,7 +79,7 @@ export default function App() {
     return <SignIn notice={refused ? NOT_ALLOWED : undefined} />
   }
 
-  if (check.state === 'ok') return <Tonight />
+  if (check.state === 'ok') return <Tabs />
 
   return (
     <>

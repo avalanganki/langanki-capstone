@@ -155,3 +155,27 @@ What it does:
 - `test_tags_status`, on and off
 
 `pytest -q`: 218 passed (10 new). With the API running, both routes return 401 "Sign in required." without a token.
+
+## Next night on each entry (issue #24)
+
+Built on 2026-12-03 on `dev/24-past-entries`, for the Past entries screen.
+
+What it does:
+- Every entry the API returns (`GET /api/entries`, `GET /api/entries/{id}`, and the bodies of create and update) has a `next_night` field from `links.link_entries`. The entry dated D goes with the night dated D + 1.
+  - `{"status": "linked", "night_date", "sleep_score", "readiness", "avg_hrv"}`. A missing value stays `null`, never 0.
+  - `{"status": "no_ring_data", "night_date"}`: a fetch covered that date and Oura had nothing.
+  - `{"status": "not_fetched", "night_date"}`
+  - `{"status": "not_connected"}`. Sample nights are never used.
+- The stored nights are loaded once per request, not once per entry.
+- Oura values go only to the browser, never to Claude, and are never logged.
+
+### Check: tests
+
+`tests/test_api_entries.py`, 5 new:
+- `test_next_night_in_every_state`
+- `test_next_night_not_connected_never_uses_sample_nights`
+- `test_nights_load_once_for_the_whole_list`
+- `test_get_create_and_update_carry_next_night`
+- `test_next_night_values_are_never_logged`
+
+`pytest -q`: 225 passed.
