@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiDelete, apiGet, apiPost, apiPut } from '../api'
 import { formatToday } from '../dates'
 import { countLine, formatLongDate, isBasePair, isFollowUp, tagsLine, type Entry } from '../entries'
-import { mergeTags } from '../tags'
+import { dropOverlaps, mergeTags } from '../tags'
 import { NightSky } from './NightSky'
 import { SleepCard } from './SleepCard'
 import { TagEditor } from './TagEditor'
@@ -97,11 +97,15 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
             ? { question: a.question, answer: answers[i] ?? '', kind: 'follow_up' as const }
             : { question: a.question, answer: answers[i] ?? '' },
         )
-      const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', { pairs })
-      const found = result.tags.map((t) => t.tag)
+      // #26: Claude is told the tags already here, and near-duplicates are dropped.
+      const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', { pairs, tags })
+      const found = dropOverlaps(
+        result.tags.map((t) => t.tag),
+        tags,
+      )
       setTags((prev) => mergeTags(prev, found))
       setSuggested(found)
-      setNewTags(result.tags.filter((t) => t.is_new).map((t) => t.tag))
+      setNewTags(result.tags.filter((t) => t.is_new && found.includes(t.tag)).map((t) => t.tag))
     } catch (err) {
       setSuggestError(message(err)) // tags are kept
     } finally {

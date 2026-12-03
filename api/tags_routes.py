@@ -24,6 +24,7 @@ router = APIRouter(prefix="/api/tags", dependencies=[Depends(require_user)])
 
 class SuggestRequest(BaseModel):
     pairs: List[Pair]
+    tags: List[str] = []  # already on the entry (#26): Claude won't repeat them or near-duplicates
 
 
 @router.post("/suggest")
@@ -44,7 +45,7 @@ def suggest(body: SuggestRequest):
     pairs = [(p.question, p.answer) for p in base]
     follow_up = (follow_ups[0].question, follow_ups[0].answer) if follow_ups else None
     try:
-        found = tagger.suggest_tags(pairs, known, follow_up=follow_up)
+        found = tagger.suggest_tags(pairs, known, follow_up=follow_up, added=entries.parse_tags(",".join(body.tags)))
     except tagger.TaggerError as e:
         raise HTTPException(status_code=503, detail=str(e)) from None
     except ValueError:

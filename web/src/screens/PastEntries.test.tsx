@@ -296,6 +296,7 @@ describe('Past entries', () => {
           { question: Q2, answer: 'Noon' },
           { question: Q3, answer: 'Stretching' },
         ],
+        tags: [],
       })
       expect(JSON.stringify(body)).not.toContain('Stiff legs')
       expect(JSON.stringify(body)).not.toContain(SCORE.lead_in)
@@ -320,6 +321,19 @@ describe('Past entries', () => {
         { question: Q3, answer: 'Reading' },
         { question: FOLLOW, answer: '40 minutes', kind: 'follow_up' },
       ])
+    })
+
+    it('#26: Suggest sends the entry\'s tags and skips near-duplicates', async () => {
+      const fetchMock = api(undefined, {
+        'POST /api/tags/suggest': { status: 200, body: { tags: [{ tag: 'energy', is_new: true }, { tag: 'nap', is_new: false }] } },
+      })
+      render(<Tabs />)
+      await openEntry(/Wed, Jan 5, 2000/)
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+      expect(await screen.findByRole('button', { name: 'Remove nap' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Remove energy' })).not.toBeInTheDocument() // overlaps "low energy"
+      expect((sentBody(fetchMock, 'POST', '/api/tags/suggest') as { tags: string[] }).tags).toEqual(['stress', 'low energy'])
     })
 
     it('without a Claude key, says suggestions are off', async () => {

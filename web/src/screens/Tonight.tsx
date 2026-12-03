@@ -3,7 +3,7 @@ import { ApiError, GENERIC_ERROR, apiGet, apiPost } from '../api'
 import { formatShortDate, formatToday, todayIso } from '../dates'
 import { BASE_QUESTIONS, FOLLOW_UP_NOTE, WAITING_FOR_FOLLOW_UP, followUpWait, type Question } from '../questions'
 import type { Oura } from '../oura'
-import { cleanTags, mergeTags } from '../tags'
+import { cleanTags, dropOverlaps, mergeTags } from '../tags'
 import { NightSky } from './NightSky'
 import type { NightsResponse } from '../nights'
 import { OuraBar } from './OuraBar'
@@ -156,11 +156,15 @@ export function Tonight({ oura }: { oura: Oura }) {
     try {
       const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', {
         pairs: suggestPairs(),
+        tags, // #26: Claude won't repeat these or suggest near-duplicates
       })
-      const found = result.tags.map((t) => t.tag)
+      const found = dropOverlaps(
+        result.tags.map((t) => t.tag),
+        tags,
+      )
       setTags((prev) => mergeTags(prev, found))
       setSuggested(found)
-      setNewTags(result.tags.filter((t) => t.is_new).map((t) => t.tag))
+      setNewTags(result.tags.filter((t) => t.is_new && found.includes(t.tag)).map((t) => t.tag))
     } catch (err) {
       setSuggestError(message(err)) // existing tags are kept
     } finally {

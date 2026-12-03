@@ -210,6 +210,15 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC6 5 synthetic nights against real Claude: sensible, under a cent a night | `scripts/check_follow_up.py` (run by hand; results in `docs/features/tags.md`) |
 | AC7 Both suites pass with nothing real | `pytest` 361 passed, `npm test` 102 passed |
 
+### #26 Suggest tags respects tags already added
+| AC | Test(s) |
+|---|---|
+| AC1 "less caffeine" added, so "caffeine" isn't | `Tonight › #26: a suggestion that overlaps a tag I added is not added`, `test_suggestions_overlapping_added_tags_are_dropped`, `test_route_returns_the_filtered_list_end_to_end` |
+| AC2 Claude is told the added tags and not to repeat them | `test_prompt_lists_added_tags_and_the_rule`, `test_route_cleans_and_passes_added_tags`, `Past entries › #26: Suggest sends the entry's tags...`, `test_streamlit_passes_the_typed_tags` |
+| AC3 Suggestions that don't overlap are still added | `test_overlaps` (7 cases), `overlaps (#26)` (7 cases), `test_no_added_tags_works_as_before`, `test_route_without_tags_still_works` |
+| AC4 Claude gets only answers, questions, known tags, added tags | `test_prompt_lists_added_tags_and_the_rule` (added tags in the user message as data), plus the existing #22 and #23 Suggest guards |
+| AC5 Both suites pass with nothing real | `pytest` 375 passed, `npm test` 112 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

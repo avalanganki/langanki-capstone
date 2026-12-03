@@ -94,7 +94,8 @@ def run_suggest(pairs, prefix):
     """
     st.session_state.pop(f"{prefix}new_tags", None)
     try:
-        suggested = tagger.suggest_tags(pairs, tagger.known_tags(db.get_client()))
+        added = parse_tags(st.session_state.get(f"{prefix}tags", ""))  # #26: no near-duplicates
+        suggested = tagger.suggest_tags(pairs, tagger.known_tags(db.get_client()), added=added)
     except (tagger.TaggerError, ValueError):
         # ValueError: an entry question isn't one of the fixed ones, so nothing was sent.
         st.session_state[f"{prefix}tag_error"] = tagger.FAILED
