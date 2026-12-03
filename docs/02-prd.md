@@ -33,7 +33,7 @@ When I'm winding down for bed, I want to quickly capture what happened in the co
 ## 7. Core User Flow
 1. **Evening:** The user opens Patterns. The app pulls the day's Oura data (activity, previous night's sleep, readiness).
 2. **Reflection:** The app asks 3 to 5 short questions. App code picks score-aware questions from a fixed set using the day's Oura data (e.g., "Your readiness was low this morning. How did your energy feel this afternoon?"). Claude may add a follow-up based only on the user's written answers; it never sees Oura data.
-3. **Capture:** The user answers in free text. Claude pulls structured tags from the answers (caffeine, alcohol, workout time, stress, screen time, meal timing).
+3. **Capture:** The user answers in free text. Claude pulls structured tags from the answers (caffeine, workout time, stress, screen time, meal timing).
 4. **Next morning:** The app links that night's sleep data to the previous evening's entry.
 5. **Over time:** A trends view shows possible relationships between tags and scores.
 

@@ -57,7 +57,7 @@ def is_valid_pair(p):
     """A base question with no lead-in, a score question with its own lead-in, or a follow-up (#23)."""
     if p.kind == "follow_up":
         return p.lead_in is None and questions.is_follow_up_text(p.question)
-    if p.question in entries.QUESTIONS:
+    if p.question in entries.BASE_QUESTIONS:  # old wording too (#27)
         return p.kind == "base" and p.lead_in is None
     return p.kind == "score" and questions.LEAD_INS.get(p.question) == p.lead_in
 

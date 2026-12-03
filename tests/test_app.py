@@ -107,11 +107,7 @@ def test_second_save_for_same_date_is_refused(fake):
 
 # --- Past entries (issue #4) ---
 
-QS = (
-    "How was your energy this afternoon?",
-    "When was your last caffeine today?",
-    "How did you wind down tonight?",
-)
+from entries import LEGACY_QUESTIONS, QUESTIONS as QS  # noqa: E402  (#27: Tonight asks the new wording)
 
 
 def entry(date, texts, tags):

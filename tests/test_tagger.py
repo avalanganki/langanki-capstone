@@ -96,7 +96,7 @@ def test_known_tags_seed_first_then_saved_a_to_z():
     client = MagicMock()
     client.table.return_value.select.return_value.execute.return_value.data = [
         {"tags": ["Sauna", "stress"]},
-        {"tags": ["  cold   shower ", "alcohol"]},
+        {"tags": ["  cold   shower ", "nap"]},
         {"tags": []},
     ]
     assert tagger.known_tags(client) == list(tagger.SEED_TAGS) + ["cold shower", "sauna"]

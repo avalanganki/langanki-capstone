@@ -7,6 +7,7 @@ import db
 import oura
 import tagger
 from entries import (
+    BASE_QUESTIONS,
     QUESTIONS,
     DuplicateEntryError,
     create_entry,
@@ -220,7 +221,7 @@ def suggest_edit_tags(entry):
     pairs = [
         (item["question"], st.session_state.get(f"edit_answer_{i}", ""))
         for i, item in enumerate(entry["answers"])
-        if item["question"] in QUESTIONS and (item.get("kind") or "base") == "base"
+        if item["question"] in BASE_QUESTIONS and (item.get("kind") or "base") == "base"  # old wording too (#27)
     ]
     run_suggest(pairs, "edit_")
 

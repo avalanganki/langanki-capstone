@@ -78,5 +78,5 @@ def is_follow_up_text(text):
     """
     if not text or not text.strip() or len(text) > FOLLOW_UP_MAX_CHARS:
         return False
-    fixed = set(all_questions()) | set(LEAD_INS.values())
+    fixed = set(all_questions()) | set(entries.LEGACY_QUESTIONS) | set(LEAD_INS.values())
     return text not in fixed and text.strip() not in fixed

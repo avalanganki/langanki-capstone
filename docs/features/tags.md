@@ -169,3 +169,35 @@ Tests:
 - Vitest (10 new): `tags.test.ts` (8), Tonight (the "less caffeine" case from Ava's check-in, with the dropped new tag not announced), and Past entries (sends the entry's tags and skips "energy" beside "low energy"). Three existing tests now expect `tags` in the Suggest body.
 
 `pytest -q`: 375 passed. `npm test`: 112 passed.
+
+## New nightly questions and no alcohol (issue #27)
+
+Built on 2026-12-03 on `dev/27-refresh-questions`. Decided by Ava the same day.
+
+What changed:
+- **Tonight asks the new wording** (`entries.QUESTIONS`), in both the new UI and Streamlit:
+  1. How was your energy today?
+  2. Did you have caffeine today? When?
+  3. What did you do in the last hour before bed?
+- **Old entries still work.** The old wording is `entries.LEGACY_QUESTIONS`. Every check that must accept old entries uses `entries.BASE_QUESTIONS` (new plus old): saving and editing, Suggest tags in the API, Streamlit's edit Suggest, the follow-up route, and `tagger._clean_pairs`. The old wording can't pose as a follow-up.
+- **No alcohol anywhere (Ava):**
+  - "alcohol" and "no alcohol" are gone from the seed tags, and "or no alcohol" is gone from the tag prompt.
+  - The three synthetic cases that used it were rewritten without it: "stress and late meal", "variants merge" now ends with a nap, and "meditated".
+  - The PRD's example tag list no longer names it.
+  - Tags already saved on entries are left as they are.
+
+Tests: `tests/test_refresh_questions.py` (9):
+- the new and old wording
+- Tonight asks only the new wording
+- an old entry opens, edits, saves, and gets Suggest tags in the API
+- the old wording is refused as a follow-up
+- a score question is still refused next to old-wording pairs
+- an old entry opens, edits, suggests, and saves in Streamlit
+- no alcohol in the seed tags or prompt
+- a repo-wide scan of code, tests, and fixtures finds no alcohol
+
+Putting an alcohol seed tag back fails 2 of them. Streamlit's tests, the web fallback list, and the web test helpers use the new wording.
+
+`pytest -q`: 384 passed. `npm test`: 112 passed.
+
+Real-Claude tag check after #27 (2026-12-03, `scripts/check_tags.py`, `claude-opus-5-5`): **12 of 12** synthetic cases matched with the new questions and the rewritten cases, the same as before. 11 Claude calls (the all-blank case makes none), 8,551 input and 247 output tokens, about $0.0391 total, or $0.0036 per night.
