@@ -149,6 +149,7 @@ describe('Tonight', () => {
           { question: Q2, answer: '' },
           { question: Q3, answer: 'Reading' },
         ],
+        tags: [],
       })
       const text = JSON.stringify(body)
       expect(text).not.toContain(SCORE_ANSWER)
@@ -292,7 +293,25 @@ describe('Tonight', () => {
           { question: Q2, answer: '' },
           { question: Q3, answer: 'Reading' },
         ],
+        tags: ['nap', 'stress'], // #26: the tags already added go along
       })
+    })
+
+    it('#26: a suggestion that overlaps a tag I added is not added', async () => {
+      const fetchMock = fakeApi({
+        'POST /api/tags/suggest': {
+          status: 200,
+          body: { tags: [{ tag: 'caffeine', is_new: true }, { tag: 'low energy', is_new: false }, { tag: 'late caffeine', is_new: false }] },
+        },
+      })
+      render(<Tonight />)
+      await toTags()
+      await userEvent.type(screen.getByLabelText('Add a tag'), 'less caffeine{enter}')
+      await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+      expect(await screen.findByRole('button', { name: 'Remove low energy' })).toBeInTheDocument()
+      expect(tagPills()).toEqual(['less caffeine', 'low energy', 'late caffeine']) // "caffeine" dropped; "late caffeine" means something else
+      expect(screen.queryByText(/New tags:/)).not.toBeInTheDocument() // the dropped new tag isn't announced
+      expect((sentBody(fetchMock, 'POST', '/api/tags/suggest') as { tags: string[] }).tags).toEqual(['less caffeine'])
     })
 
     it('a suggest error shows the message and keeps the tags', async () => {

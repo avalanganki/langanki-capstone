@@ -149,3 +149,23 @@ The first attempt that day made no Claude calls and cost nothing: the API key in
 | late workout (fine, caffeine blank, gym at 9pm) | How long after the gym did you get into bed? |
 
 Result: 5 of 5 nights got a follow-up. All are under 15 words, neutral, and about something the answers said. None claims a cause or asks about screens, including the night that mentioned scrolling a phone. One assumption: "around 3" was read as 3pm. 5 calls, 2,767 input and 133 output tokens, about $0.0137 in total, or **$0.0027 per night**, under the one-cent target.
+
+## Suggest tags respects tags already added (issue #26)
+
+Built on 2026-12-03 on `dev/26-suggest-respects-tags`. Found by Ava in the #23 check-in: she typed "less caffeine", and Suggest tags added "caffeine" too.
+
+What changed:
+- `POST /api/tags/suggest` takes an optional `tags` list: the tags already on the entry. It's cleaned like typed tags.
+- `tagger.suggest_tags(..., added=...)` puts them in the user message as `<added_tags>…</added_tags>`, not in the system prompt, because they're typed text. A new rule says not to suggest any of them, or a tag that means the same thing. The rule about ignoring instructions now covers the added tags too.
+- **Code also drops near-duplicates** (`tagger.overlaps`, mirrored in `web/src/tags.ts`). A suggestion is dropped if it matches an added tag, or if all its words appear in one, either way:
+  - "caffeine" is dropped when "less caffeine" is added, and "late caffeine" is dropped when "caffeine" is added.
+  - "late caffeine" stays beside "less caffeine": they share one word but mean different things.
+  - The web does the same filtering, so a dropped tag is never shown, never announced as new, and never saved as suggested.
+- Tonight, Past entries' edit form, and Streamlit's Suggest all send the tags already added.
+- Claude still sees only the answers, the questions, the known tags, and the added tags, never Oura data, a name, or an email.
+
+Tests:
+- pytest `tests/test_suggest_added_tags.py` (14): the overlap rule (7 cases), the prompt holds the added tags and the rule, the code drops overlaps, no added tags works as before, the route cleans and passes the tags, the end-to-end filtered result, and Streamlit passes its typed tags. Removing the code filter (prompt only) fails 2 of them.
+- Vitest (10 new): `tags.test.ts` (8), Tonight (the "less caffeine" case from Ava's check-in, with the dropped new tag not announced), and Past entries (sends the entry's tags and skips "energy" beside "low energy"). Three existing tests now expect `tags` in the Suggest body.
+
+`pytest -q`: 375 passed. `npm test`: 112 passed.
