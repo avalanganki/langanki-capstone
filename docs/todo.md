@@ -13,7 +13,7 @@ Items moved from `docs/backlog.md` that we are working on now.
 
 Order decided 2026-12-03 (Ava), see `docs/backlog.md` US06. Each item gets its GitHub issue when it starts.
 
-- [ ] Past entries screen: list, open, edit, delete, "(suggested)" marks, and the "Next night" line, matching Streamlit.
+- [ ] #24 Past entries screen: list, open, edit, delete, "(suggested)" marks, and the "Next night" line, matching Streamlit. Branch `dev/24-past-entries`.
 - [ ] Oura settings: side menu with connect, refresh ("Last updated"), disconnect, and sign out; sample data removed from the normal flow.
 - [ ] US08 Patterns dashboard tab (v0.8.0): tag cards and a trend chart, every number with its night count.
 - [ ] Deploy: Ava's real copy and a synthetic-data demo copy on Render.
