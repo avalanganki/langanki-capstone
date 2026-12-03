@@ -14,7 +14,7 @@ There are two front ends. Use the **Streamlit app**; it has the full check-in. T
 
 | What | Version | Why |
 |---|---|---|
-| [Python](https://www.python.org/downloads/) | 3.9 or newer (tested on 3.9.6) | Runs the app |
+| [Python](https://www.python.org/downloads/) | 3.9 or newer (tested on 3.9.6). **Windows:** tick **Add python.exe to PATH** in the installer. | Runs the app |
 | [Git](https://git-scm.com/downloads) | Any | Gets the code |
 | [Node.js](https://nodejs.org) | 20 or newer (tested on 26) | Only for the optional new UI |
 
@@ -111,6 +111,9 @@ The tests mock Supabase, Oura, and Claude, so they need no keys and no internet.
 | Problem | Fix |
 |---|---|
 | `command not found: streamlit` or `pytest` | Turn the venv on. Mac: `source .venv/bin/activate`. Windows: `.venv\Scripts\activate` |
+| Windows: "Python was not found; run without arguments to install from the Microsoft Store" | Python isn't installed, or a Microsoft Store shortcut is in the way. Install Python from [python.org](https://www.python.org/downloads/) and tick **Add python.exe to PATH** in the installer. Then turn off the shortcut: **Settings → Apps → Advanced app settings → App execution aliases**, switch off both **python.exe** and **python3.exe**. Close PowerShell, open a new one, and check with `python --version`. |
+| `git clone`: "destination path already exists" | You cloned it before. Run `cd langanki-capstone` and then `git pull` to get the latest README, or delete the folder and clone again. |
+| Windows: `pip` "is not recognized" | The venv didn't activate, usually because the Python step above failed. Fix Python first, then run the Windows block in Step 2 again. |
 | Windows: "running scripts is disabled" when activating | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again |
 | "Supabase settings missing." | `SUPABASE_URL` or `SUPABASE_KEY` is blank in `.env` |
 | Suggest tags or Connect Oura fails | A `YOUR_..._HERE` placeholder is still in `.env`. Blank it or add a real key. |
