@@ -94,7 +94,7 @@ Why now (2026-11-28): FR-2 was put off three times: 3 fixed questions "until FR-
 Decisions (2026-11-28, Ava): Both pieces are wanted, not one or the other. App code picks at most one score question from a fixed set: low is under 70, great is 85 or higher, HRV is not a trigger, and only real Oura nights count. The score question, its lead-in, and its answer never go to Claude, because a question that only appears on certain nights reveals Oura-derived information. Claude may add one follow-up written only from the 3 base questions and answers, or none, and it fails quietly. Built in the React UI; Streamlit only has to keep opening those entries.
 
 - Score questions: one extra question with a plain lead-in on low or great nights; the entry date moves above the questions. Issue #22, done, see `docs/xchangelog.md`.
-- Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23. Parked 2026-12-03 (Ava) until after the Dec 11 Capstone, so the UI and deploy come first.
+- Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23. Parked 2026-12-03 (Ava) until after the Dec 11 Capstone, then put back the same day (Ava): it comes right after #25 Oura settings, see `docs/todo.md`.
 
 ## v0.8.0
 
