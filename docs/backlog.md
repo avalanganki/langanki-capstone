@@ -153,3 +153,6 @@ Found writing D12 run instructions (2026-12-01). `.env.example` now uses `YOUR_.
 
 ### Let testers use the shared Supabase project
 Raised for D12 (2026-12-01). The README now tells testers to get Supabase keys and a login from Ava instead of making their own project. That conflicts with the PRD's single-user scope note: `ALLOWED_USER_ID` allows one account, and the Streamlit app uses the secret key with no sign-in, so a tester would see every saved entry. Decide how testers get access (a separate demo project with synthetic data only, or multiple allowed users) and update the PRD scope note. Ava owns this. Labels: v0.6.0, US06.
+
+### App test can time out on a fresh clone's first run
+Found in the D12 fresh-clone test (2026-12-03). In a brand-new venv, the first `pytest` run had 1 failure (`test_app_shows_title_and_sample_nights`, RuntimeError from Streamlit's AppTest), with 219 passed in 29s. The same test passed alone, and a second full run passed 220/220 in 5.5s. Likely the first cold import (compiling packages) went past the 30s AppTest timeout in `tests/test_app.py` `run_app()`. A grader on a fresh clone could see this. Fix: raise the timeout or warm the import once before the app tests. Labels: v0.6.0, US06.
