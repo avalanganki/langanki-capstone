@@ -4,7 +4,7 @@
 export type SavedAnswer = {
   question: string
   answer: string
-  kind?: 'base' | 'score' // from #22; older entries have neither
+  kind?: 'base' | 'score' | 'follow_up' // from #22 and #23; older entries have neither
   lead_in?: string | null
 }
 
@@ -62,4 +62,9 @@ export function nightMessage(night: LinkedNight): string | null {
 /** Only the 3 base questions go to Suggest tags: never a score question (#22) or its lead-in. */
 export function isBasePair(a: SavedAnswer): boolean {
   return (a.kind ?? 'base') === 'base' && !a.lead_in
+}
+
+/** A Claude follow-up (#23) may also go to Suggest tags: it was written from the base answers only. */
+export function isFollowUp(a: SavedAnswer): boolean {
+  return a.kind === 'follow_up' && !a.lead_in
 }

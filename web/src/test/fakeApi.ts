@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 
 // A fake Patterns API for component tests: answers by method and path. Synthetic values only.
 type Reply = { status: number; body?: unknown }
-type Handler = Reply | ((body: unknown) => Reply)
+type Handler = Reply | ((body: unknown) => Reply | Promise<Reply>) // a Promise can be slow, or never settle
 
 export const QUESTIONS = [
   'How was your energy this afternoon?',
@@ -31,6 +31,7 @@ export function defaultRoutes(): Record<string, Handler> {
     'GET /api/tags/status': { status: 200, body: { on: true } },
     'GET /api/oura/status': { status: 200, body: OURA_CONNECTED },
     'POST /api/tags/suggest': { status: 200, body: { tags: [] } },
+    'POST /api/questions/follow-up': { status: 200, body: { question: null } },
     'POST /api/entries': (body) => ({ status: 201, body: { id: 1, ...(body as object) } }),
   }
 }
@@ -43,7 +44,7 @@ export function fakeApi(overrides: Record<string, Handler> = {}) {
     const handler = routes[key] ?? routes[key.split('?')[0]]
     if (!handler) return new Response(JSON.stringify({ detail: `No fake for ${key}` }), { status: 404 })
     const body = init?.body ? JSON.parse(String(init.body)) : undefined
-    const reply = typeof handler === 'function' ? handler(body) : handler
+    const reply = typeof handler === 'function' ? await handler(body) : handler
     return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), {
       status: reply.status,
       headers: { 'Content-Type': 'application/json' },

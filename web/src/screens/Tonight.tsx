@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, GENERIC_ERROR, apiGet, apiPost } from '../api'
 import { formatShortDate, formatToday, todayIso } from '../dates'
-import { BASE_QUESTIONS, type Question } from '../questions'
+import { BASE_QUESTIONS, FOLLOW_UP_NOTE, WAITING_FOR_FOLLOW_UP, followUpWait, type Question } from '../questions'
 import type { Oura } from '../oura'
 import { cleanTags, mergeTags } from '../tags'
 import { NightSky } from './NightSky'
@@ -11,14 +11,15 @@ import { Scores } from './Scores'
 
 export const TAGS_OFF = 'Tag suggestions are off (no Claude API key).'
 export const PRIVACY_LINE =
-  "Suggest tags sends only your answers to the three nightly questions, the questions, and your tag list to Anthropic's " +
-  'Claude API, never Oura data, your name, or email. Anthropic deletes API data within 30 days.'
+  "The follow-up question and Suggest tags send only your answers to the three nightly questions and the follow-up, " +
+  "those questions, and your tag list to Anthropic's Claude API, never Oura data, your name, or email. " +
+  'Anthropic deletes API data within 30 days.'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 type Load<T> = { state: 'loading' } | { state: 'ok'; data: T } | { state: 'error'; message: string }
-type Pair = { question: string; answer: string }
-type SavedPair = Pair & Pick<Question, 'kind' | 'lead_in'>
+type Pair = { question: string; answer: string; kind?: 'follow_up' }
+type SavedPair = { question: string; answer: string } & Pick<Question, 'kind' | 'lead_in'>
 
 function message(err: unknown): string {
   return err instanceof ApiError ? err.message : GENERIC_ERROR
@@ -60,6 +61,8 @@ export function Tonight({ oura }: { oura: Oura }) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState('')
+  // Claude's follow-up (#23), tied to the base answers it was written from.
+  const [follow, setFollow] = useState<{ key: string; question: string | null } | null>(null)
 
   // The questions follow the entry date: a score question appears on low or great Oura nights (#22).
   useEffect(() => {
@@ -87,23 +90,57 @@ export function Tonight({ oura }: { oura: Oura }) {
     }
   }, [entryDate, oura.version])
 
-  const onTags = questions.length > 0 && step >= questions.length
-  const answerAt = (i: number) => answers[questions[i]?.question] ?? ''
-  const savedPairs = (): SavedPair[] =>
-    questions.map((q) => ({ question: q.question, answer: answers[q.question] ?? '', kind: q.kind, lead_in: q.lead_in }))
   // Claude gets only the 3 base questions and their answers: never a score question or its lead-in.
-  const basePairs = (): Pair[] =>
-    questions.filter((q) => q.kind === 'base').map((q) => ({ question: q.question, answer: answers[q.question] ?? '' }))
+  const basePairs: Pair[] = questions
+    .filter((q) => q.kind === 'base')
+    .map((q) => ({ question: q.question, answer: answers[q.question] ?? '' }))
+  const baseKey = JSON.stringify(basePairs)
+  // A follow-up written from different answers is stale: going Back and changing an answer asks again.
+  const followFresh = follow !== null && follow.key === baseKey
+  const followUp: Question | null =
+    followFresh && follow.question ? { question: follow.question, lead_in: null, kind: 'follow_up' } : null
+  const skipFollowUp = !tagsOn || basePairs.every((p) => !p.answer.trim())
+  const allQuestions = followUp ? [...questions, followUp] : questions
+  const waitingForFollowUp = questions.length > 0 && step >= questions.length && !skipFollowUp && !followFresh
+  const onTags = questions.length > 0 && step >= allQuestions.length && !waitingForFollowUp
+
+  // After the usual questions (and the score question), ask Claude for one follow-up. Optional:
+  // no answer within followUpWait.ms, or an error, goes straight to tags.
+  useEffect(() => {
+    if (!waitingForFollowUp) return
+    let active = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), followUpWait.ms)
+    })
+    const asked = apiPost<{ question: string | null }>('/api/questions/follow-up', { pairs: JSON.parse(baseKey) })
+      .then((r) => r.question)
+      .catch(() => null)
+    Promise.race([asked, timedOut]).then((question) => {
+      if (active) setFollow({ key: baseKey, question })
+    })
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [waitingForFollowUp, baseKey])
+
+  const answerAt = (i: number) => answers[allQuestions[i]?.question] ?? ''
+  const savedPairs = (): SavedPair[] =>
+    allQuestions.map((q) => ({ question: q.question, answer: answers[q.question] ?? '', kind: q.kind, lead_in: q.lead_in }))
+  // Suggest tags may also use the follow-up: Claude wrote it from the base answers only.
+  const suggestPairs = (): Pair[] =>
+    followUp ? [...basePairs, { question: followUp.question, answer: answers[followUp.question] ?? '', kind: 'follow_up' }] : basePairs
 
   function setAnswer(i: number, text: string) {
     setSaved('')
-    const question = questions[i].question
+    const question = allQuestions[i].question
     setAnswers((prev) => ({ ...prev, [question]: text }))
   }
 
   function next(event: FormEvent) {
     event.preventDefault()
-    setStep((s) => Math.min(s + 1, questions.length))
+    setStep((s) => Math.min(s + 1, allQuestions.length))
   }
 
   function addTag(event: FormEvent) {
@@ -118,7 +155,7 @@ export function Tonight({ oura }: { oura: Oura }) {
     setNewTags([])
     try {
       const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', {
-        pairs: basePairs(),
+        pairs: suggestPairs(),
       })
       const found = result.tags.map((t) => t.tag)
       setTags((prev) => mergeTags(prev, found))
@@ -143,6 +180,7 @@ export function Tonight({ oura }: { oura: Oura }) {
       })
       setSaved(`Saved your entry for ${formatShortDate(entryDate)}.`)
       setAnswers({})
+      setFollow(null)
       setTags([])
       setSuggested([])
       setNewTags([])
@@ -156,7 +194,7 @@ export function Tonight({ oura }: { oura: Oura }) {
     }
   }
 
-  const answered = questions.slice(0, onTags ? questions.length : step)
+  const answered = allQuestions.slice(0, onTags ? allQuestions.length : step)
 
   return (
     <>
@@ -198,26 +236,40 @@ export function Tonight({ oura }: { oura: Oura }) {
           <div className="pair" key={q.question}>
             {q.lead_in && <p className="lead-in">{q.lead_in}</p>}
             <p className="q">{q.question}</p>
+            {q.kind === 'follow_up' && <p className="small">{FOLLOW_UP_NOTE}</p>}
             {answerAt(i).trim() ? <p className="a">{answerAt(i)}</p> : <p className="skipped">Skipped.</p>}
           </div>
         ))}
 
-        {questions.length > 0 && !onTags && (
+        {waitingForFollowUp && (
+          <p className="skipped fade-in" role="status">
+            {WAITING_FOR_FOLLOW_UP}
+          </p>
+        )}
+
+        {step < allQuestions.length && (
           <form className="fade-in" key={step} onSubmit={next}>
-            {questions[step].lead_in && (
+            {allQuestions[step].lead_in && (
               <p className="lead-in" id="lead-in">
-                {questions[step].lead_in}
+                {allQuestions[step].lead_in}
               </p>
             )}
             <label className="q" htmlFor="answer">
-              {questions[step].question}
+              {allQuestions[step].question}
             </label>
+            {allQuestions[step].kind === 'follow_up' && (
+              <p className="small" id="follow-up-note">
+                {FOLLOW_UP_NOTE}
+              </p>
+            )}
             <textarea
               id="answer"
               className="field area"
               value={answerAt(step)}
               onChange={(e) => setAnswer(step, e.target.value)}
-              aria-describedby={questions[step].lead_in ? 'lead-in' : undefined}
+              aria-describedby={
+                allQuestions[step].lead_in ? 'lead-in' : allQuestions[step].kind === 'follow_up' ? 'follow-up-note' : undefined
+              }
               rows={3}
             />
             <div className="row">
@@ -296,7 +348,7 @@ export function Tonight({ oura }: { oura: Oura }) {
               </p>
             )}
             <div className="row">
-              <button className="button quiet" type="button" onClick={() => setStep(questions.length - 1)}>
+              <button className="button quiet" type="button" onClick={() => setStep(allQuestions.length - 1)}>
                 Back
               </button>
               <button className="button" type="button" onClick={save} disabled={saving || !entryDate}>

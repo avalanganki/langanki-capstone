@@ -65,3 +65,18 @@ def pick_score_question(night):
 def all_questions():
     """Every question an entry may hold: the 3 base questions, then each score question."""
     return tuple(entries.QUESTIONS) + tuple(LEAD_INS)
+
+
+FOLLOW_UP_MAX_CHARS = 120
+
+
+def is_follow_up_text(text):
+    """A Claude follow-up (#23) may be saved or tagged only if it isn't a fixed question or lead-in.
+
+    This keeps a score question (or its lead-in) from being passed off as a follow-up, so nothing
+    derived from Oura scores can reach Claude through Suggest tags.
+    """
+    if not text or not text.strip() or len(text) > FOLLOW_UP_MAX_CHARS:
+        return False
+    fixed = set(all_questions()) | set(LEAD_INS.values())
+    return text not in fixed and text.strip() not in fixed

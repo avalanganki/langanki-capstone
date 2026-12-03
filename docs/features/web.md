@@ -301,3 +301,51 @@ Proof:
 - Rendering in strict mode also caught a wrong assumption in the first version of that test: it counted status loads, and strict mode doubles the first one. The test now checks the order instead.
 
 `npm run build` and `npm run lint` are clean. `pytest -q`: 307 passed.
+
+## Claude follow-up (issue #23)
+
+Built on 2026-12-03 on `dev/23-follow-up`.
+
+What it does on Tonight:
+- After the 3 usual questions (and the score question, if there is one), the screen asks `/api/questions/follow-up` with the 3 usual pairs only. It shows "One more question…" while it waits.
+- **A follow-up comes back:** it shows like any other question, with Next, skip, and Back, and the line "Written by Claude from your answers to the three nightly questions." That line is the answer box's accessible description and stays with the answer once it's answered.
+- **No follow-up, an error, or no answer within 5 seconds:** straight to tags. Save is never blocked.
+- **Not asked for at all** when Suggest tags is off (no Claude key) or every usual answer is blank.
+- **Going Back and changing a usual answer** asks again. Going Back without a change doesn't. The follow-up is tied to the exact answers it was written from.
+- **Save** stores the follow-up with `kind: "follow_up"` and `lead_in: null`.
+- **Suggest tags** sends the 3 usual pairs plus the follow-up, marked `kind: "follow_up"`. It never sends the score question or its lead-in. Past entries' edit form does the same with a saved follow-up.
+- **The privacy line** now reads: "The follow-up question and Suggest tags send only your answers to the three nightly questions and the follow-up, those questions, and your tag list to Anthropic's Claude API, never Oura data, your name, or email. Anthropic deletes API data within 30 days."
+
+Decided while building:
+- **Privacy change, flagged to Ava:** before #23, answers went to Claude only when Ava tapped Suggest tags. Now the 3 usual answers go to Claude automatically when she finishes them, so it can write the follow-up. Only when Claude is on and at least one answer isn't blank, and never Oura data. The "Written by Claude…" line and the new privacy line make this visible.
+- The wait time lives in `followUpWait.ms` (5000), so tests can shorten it.
+- The fake API's handlers can now return a Promise, so tests can hold a reply or never answer.
+
+### Check 1 (AC1 to AC5): one real check-in
+
+To do by Ava on http://localhost:5173 with Claude on. Check each of these:
+- a follow-up appears and makes sense
+- skip it once
+- go Back and change an answer, and see a new follow-up
+- Save, then open the entry in Past entries
+- Suggest tags uses the follow-up answer
+
+No screenshots of real data.
+
+### Check 2 (AC7): tests
+
+`npm test`: 102 passed (11 new):
+- `FollowUp.test.tsx` (10):
+  - appears with the Claude note and can be answered
+  - "One more question…" while waiting
+  - null goes to tags
+  - sends only the 3 usual pairs, never the score question, lead-in, or answer
+  - a timeout and an error both go to tags with Save still working
+  - not asked when Claude is off, or when every answer is blank
+  - Back without a change keeps it; a change asks again with the new answer
+  - Save and Suggest include the follow-up with its kind, and the privacy line mentions it
+- `PastEntries.test.tsx` (1): Suggest in edit includes a saved follow-up
+
+Proof: sending the score pair in the follow-up request fails 1 test. Never treating a follow-up as stale fails 1. Both were reverted. While writing these, one first draft of a test turned out not to test what its name said: its "all blank" half still typed an answer. It was split into two clean tests.
+
+`npm run build` and `npm run lint` are clean. `pytest -q`: 361 passed.
