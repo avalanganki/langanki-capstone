@@ -513,3 +513,73 @@ label {
   font-size: 0.9375rem;
   color: var(--dim);
 }
+
+/* Oura settings (#25): the ☰ button over the night sky, the side panel, and the bar under Tonight's scores. */
+.menu-button {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 22, 24, 0.6);
+  color: var(--blush);
+  border: 1px solid var(--field-border);
+  border-radius: 4px;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.menu-button:focus-visible,
+.menu-panel:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(15, 11, 13, 0.6);
+}
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(320px, 85vw);
+  overflow-y: auto;
+  padding: calc(20px + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right))
+    calc(20px + env(safe-area-inset-bottom)) var(--gutter);
+  background: var(--night);
+  border-left: 1px solid var(--field-border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.menu-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.375rem;
+  color: var(--blush);
+}
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--field-border);
+}
+.oura-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oura-row {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}

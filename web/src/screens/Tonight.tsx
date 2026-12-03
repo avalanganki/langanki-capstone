@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, GENERIC_ERROR, apiGet, apiPost } from '../api'
 import { formatShortDate, formatToday, todayIso } from '../dates'
 import { BASE_QUESTIONS, type Question } from '../questions'
-import { supabase } from '../supabase'
+import type { Oura } from '../oura'
 import { cleanTags, mergeTags } from '../tags'
 import { NightSky } from './NightSky'
 import type { NightsResponse } from '../nights'
+import { OuraBar } from './OuraBar'
 import { Scores } from './Scores'
 
 export const TAGS_OFF = 'Tag suggestions are off (no Claude API key).'
@@ -23,8 +24,8 @@ function message(err: unknown): string {
   return err instanceof ApiError ? err.message : GENERIC_ERROR
 }
 
-/** Load once on mount. Errors become the API's plain message. */
-function useLoad<T>(path: string): Load<T> {
+/** Load on mount, and again when `version` changes. Errors become the API's plain message. */
+function useLoad<T>(path: string, version = 0): Load<T> {
   const [load, setLoad] = useState<Load<T>>({ state: 'loading' })
   useEffect(() => {
     let active = true
@@ -34,12 +35,13 @@ function useLoad<T>(path: string): Load<T> {
     return () => {
       active = false
     }
-  }, [path])
+  }, [path, version])
   return load
 }
 
-export function Tonight() {
-  const nights = useLoad<NightsResponse>('/api/nights')
+export function Tonight({ oura }: { oura: Oura }) {
+  // Reloads after an Oura refresh, connect, or disconnect (#25).
+  const nights = useLoad<NightsResponse>('/api/nights', oura.version)
   const tagsStatus = useLoad<{ on: boolean }>('/api/tags/status')
   const tagsOn = tagsStatus.state === 'ok' && tagsStatus.data.on
 
@@ -83,7 +85,7 @@ export function Tonight() {
     return () => {
       active = false
     }
-  }, [entryDate])
+  }, [entryDate, oura.version])
 
   const onTags = questions.length > 0 && step >= questions.length
   const answerAt = (i: number) => answers[questions[i]?.question] ?? ''
@@ -161,6 +163,7 @@ export function Tonight() {
       <NightSky date={formatToday()} title="Tonight" />
       <main className="content">
         {nights.state === 'ok' && <Scores data={nights.data} />}
+        <OuraBar oura={oura} hasNights={nights.state === 'ok' && nights.data.nights.length > 0} />
         {nights.state === 'error' && (
           <p className="error" role="alert">
             {nights.message}
@@ -303,9 +306,6 @@ export function Tonight() {
           </section>
         )}
 
-        <button className="button quiet sign-out" type="button" onClick={() => supabase.auth.signOut()}>
-          Sign out
-        </button>
       </main>
     </>
   )

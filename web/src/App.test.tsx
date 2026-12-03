@@ -63,6 +63,7 @@ describe('App', () => {
     fetchMock = fakeApi()
     render(<App />)
     await screen.findByText('How was your energy this afternoon?')
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' })) // Sign out lives in the menu (#25)
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(auth.signOut).toHaveBeenCalled()
     expect(await screen.findByRole('button', { name: 'Send sign-in link' })).toBeInTheDocument()

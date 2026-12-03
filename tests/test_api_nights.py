@@ -5,6 +5,7 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
+import nights
 import sample_data
 from api.auth import require_user
 from api.main import app
@@ -39,15 +40,22 @@ def test_needs_sign_in(path):
     get_client.assert_not_called()
 
 
-def test_sample_when_not_connected(signed_in):
+def test_no_nights_when_not_connected_never_sample(signed_in):
+    # #25: the new UI never shows sample data.
     client = FakeClient()
     client.night_rows.append(night("2000-01-02", 80, 70, 50))  # stored nights are never shown without a connection
-    response = get(client, "/api/nights")
+    with patch("sample_data.load_nights") as sample:
+        response = get(client, "/api/nights")
     assert response.status_code == 200
-    body = response.json()
-    assert body["source"] == "sample"
-    assert body["nights"] == sample_data.load_nights()
-    assert body["counted"] == len(sample_data.load_nights())
+    assert response.json() == {"source": "none", "nights": [], "counted": 0}
+    sample.assert_not_called()
+
+
+def test_streamlit_default_still_uses_sample_nights():
+    # Streamlit keeps sample nights until it's retired.
+    source, rows = nights.load_display_nights(FakeClient())
+    assert source == "sample"
+    assert rows == sample_data.load_nights()
 
 
 def test_oura_nights_oldest_first_when_connected(signed_in):
@@ -68,9 +76,9 @@ def test_missing_values_stay_null_and_empty_nights_are_not_counted(signed_in):
     assert body["counted"] == 2
 
 
-def test_connected_with_no_nights_falls_back_to_sample(signed_in):
+def test_connected_with_no_nights_is_none(signed_in):
     body = get(FakeClient(connection=dict(CONNECTION)), "/api/nights").json()
-    assert body["source"] == "sample"
+    assert body == {"source": "none", "nights": [], "counted": 0}
 
 
 def test_database_error_is_503_without_values(signed_in, caplog):

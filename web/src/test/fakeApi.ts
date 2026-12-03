@@ -21,12 +21,15 @@ export const NIGHTS = {
   counted: 2,
 }
 
+export const OURA_CONNECTED = { configured: true, connected: true, last_updated: '2000-01-03T14:14:00Z' }
+
 export function defaultRoutes(): Record<string, Handler> {
   return {
     'GET /api/me': { status: 200, body: { signed_in: true } },
     'GET /api/nights': { status: 200, body: NIGHTS },
     'GET /api/questions': { status: 200, body: { questions: QUESTION_LIST } },
     'GET /api/tags/status': { status: 200, body: { on: true } },
+    'GET /api/oura/status': { status: 200, body: OURA_CONNECTED },
     'POST /api/tags/suggest': { status: 200, body: { tags: [] } },
     'POST /api/entries': (body) => ({ status: 201, body: { id: 1, ...(body as object) } }),
   }

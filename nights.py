@@ -11,8 +11,12 @@ SHOW_NIGHTS = 14
 VALUE_FIELDS = ("sleep_score", "readiness", "avg_hrv")
 
 
-def load_display_nights(client):
-    """Return ("oura", nights) or ("sample", nights). Both use keys date, sleep_score, readiness, avg_hrv."""
+def load_display_nights(client, sample=True):
+    """Return ("oura", nights), or ("sample", nights) when there are none, or ("none", []) with sample=False.
+
+    Nights use keys date, sleep_score, readiness, avg_hrv. Streamlit keeps the sample default;
+    the new UI passes sample=False and never shows sample data (#25).
+    """
     if oura.load_connection(client) is not None:
         rows = (
             client.table(oura.NIGHTS_TABLE)
@@ -27,6 +31,8 @@ def load_display_nights(client):
                 {"date": r["night_date"], **{f: r.get(f) for f in VALUE_FIELDS}}
                 for r in reversed(rows)
             ]
+    if not sample:
+        return "none", []
     return "sample", sample_data.load_nights()
 
 

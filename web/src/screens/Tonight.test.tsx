@@ -6,7 +6,14 @@ import { fakeSession, resetSupabase } from '../test/supabaseMock'
 
 vi.mock('../supabase', () => import('../test/supabaseMock'))
 
-const { Tonight, PRIVACY_LINE, TAGS_OFF } = await import('./Tonight')
+const { Tonight: TonightScreen, PRIVACY_LINE, TAGS_OFF } = await import('./Tonight')
+const { useOura } = await import('../oura')
+
+/** Tonight with the shared Oura state, as Tabs gives it. */
+function Tonight() {
+  const oura = useOura()
+  return <TonightScreen oura={oura} />
+}
 const { todayIso } = await import('../dates')
 
 const [Q1, Q2, Q3] = QUESTIONS

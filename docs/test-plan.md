@@ -187,6 +187,18 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC7 Fits a phone-sized window | Ava's check (not automated) |
 | AC8 Both suites pass with nothing real | `pytest` 227 passed, `npm test` 67 passed; `test_nights_load_once_for_the_whole_list`, `test_next_night_values_are_never_logged`, `Past entries › never logs answers, tags, or scores` |
 
+### #25 Oura settings
+| AC | Test(s) |
+|---|---|
+| AC1 Last updated and Refresh on Tonight; scores update in place | `Oura settings › on Tonight › connected...`, `› Refresh updates the nights...`, `test_status_connected_with_last_updated`, `test_refresh_returns_count_and_last_updated` |
+| AC2 A failed refresh shows a plain message and loses nothing | `Oura settings › a refresh error shows the plain message and keeps the check-in`, `test_refresh_errors_are_plain_messages` (5 cases), `test_refresh_database_error_is_503` |
+| AC3 Not connected: the Connect prompt, never sample data, check-in still works | `Oura settings › not connected...`, `› not configured...`, `› connected with nothing stored yet...`, `test_no_nights_when_not_connected_never_sample`, `test_connected_with_no_nights_is_none` |
+| AC4 Connect, sign in, back to "Connected to Oura." with a clean address bar | `Oura settings › Connect Oura sends the browser...`, `› back from Oura › posts the code and state...` (strict mode), `test_connect_uses_the_web_redirect_uri`, `test_callback_saves_the_connection`, `test_callback_round_trip_with_real_state` |
+| AC5 Cancel at Oura: says so, nothing changes | `Oura settings › cancelled at Oura...`, `test_callback_bad_state_is_400_and_saves_nothing` |
+| AC6 Menu from either tab: refresh, connect or disconnect with confirm, sign out | `Oura settings › menu` (5 tests), `test_disconnect_removes_the_connection_and_keeps_nights` |
+| AC7 No token, code, or score in logs | `Oura settings › never logs the sign-in code, tokens, or scores`, `test_callback_never_logs_or_returns_the_code_or_tokens`, `test_every_route_needs_sign_in` |
+| AC8 Both suites pass with nothing real | `pytest` 307 passed, `npm test` 91 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

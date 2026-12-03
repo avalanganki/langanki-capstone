@@ -7,7 +7,8 @@ export type Night = {
   avg_hrv: number | null
 }
 
-export type NightsResponse = { source: 'oura' | 'sample'; nights: Night[]; counted: number }
+// 'none' (#25): not connected, or connected with nothing stored yet. The new UI never gets sample data.
+export type NightsResponse = { source: 'oura' | 'sample' | 'none'; nights: Night[]; counted: number }
 
 export const NO_DATA = 'No data'
 export const FROM_OURA = 'From your Oura ring.'
