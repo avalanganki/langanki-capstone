@@ -155,3 +155,45 @@ What it does:
 - `test_tags_status`, on and off
 
 `pytest -q`: 218 passed (10 new). With the API running, both routes return 401 "Sign in required." without a token.
+
+## Score-aware questions (issue #22)
+
+Built on 2026-12-03 on `dev/22-score-questions`. Source: PRD FR-2 and section 7.
+
+What it does:
+- **`questions.py`** (new) picks at most one extra question a night from a fixed set. `LOW = 70` and `HIGH = 85`.
+  - Any score under 70: the lower score's "low" question.
+  - Otherwise, any score of 85 or more: the higher score's "high" question.
+  - Readiness wins a tie. A missing score is skipped, never treated as 0. HRV never triggers.
+  - `all_questions()` is the 3 base questions plus the 4 score questions.
+- **`GET /api/questions?date=YYYY-MM-DD`** (the date defaults to today) returns `{"questions": [{"question", "lead_in", "kind"}]}`: the 3 base questions (`kind: "base"`, `lead_in: null`), then the score question if there is one.
+  - The night is the stored Oura night dated the same as the entry. Oura's `day` is the date sleep ended, so it's "this morning."
+  - Only a real Oura connection counts. Not connected, sample nights, or no ring data for that date all give the base 3.
+  - A database error is 503 "Couldn't reach the database. Try again." Scores are never logged.
+- **Saving** stores each pair as `{"question", "answer", "kind", "lead_in"}`. Entries from before #22 read back as `kind: "base"`, `lead_in: null`.
+  - Create refuses (400 "Unknown question.") any of these: an unknown question, a base question with a lead-in or marked `score`, a score question without its own lead-in, more than one score question, or a repeated question.
+  - Edit keeps each pair's saved `kind` and `lead_in` and changes only the answers.
+- **`/api/tags/suggest`** still accepts only the 3 base questions. Any pair with a score question, `kind: "score"`, or a lead-in is 400, and Claude is never called. `tagger._clean_pairs` is unchanged.
+- **Streamlit:** past entries with a score pair open, edit, and save. Edit keeps `kind` and `lead_in`. Suggest tags in edit sends only the base pairs. This fixed two bugs found while building: save used to rebuild each pair from just question and answer, and edit Suggest would have failed on the score question.
+
+Why the score question never goes to Claude: it appears only on low or great nights, so its question, lead-in, and answer all say something about the scores. That's derived from Oura data (Oura API agreement Sec. 4(d)).
+
+### Check: tests
+
+- `tests/test_questions.py` (new):
+  - every band and boundary (69/70, 84/85), both low, both high, ties, low beats high, one or both scores missing, `None`, the response shape
+  - `all_questions()`
+  - neutral wording (no "because", "cause", "should", "bad", "good", "why")
+  - the web fallback list matches `entries.QUESTIONS` word for word
+- `tests/test_api_questions.py` (new):
+  - sign-in required
+  - the base 3 for: not connected, sample data, no ring data, a mid-range night, and other dates' nights
+  - low and high nights add the right question; the date defaults to today; a bad date is 422
+  - a database error is 503 with no score in the logs
+  - save and read back a score pair; edit keeps `kind` and `lead_in`; old entries read as base
+  - six kinds of bad pair refused; two score questions refused; a repeated question refused
+  - Suggest with a score pair in four shapes is 400 with Claude never called
+- `tests/test_app.py`: 2 new Streamlit tests, an entry with a score pair opens, edits, and saves with `kind` and `lead_in` kept, and edit Suggest sends only base pairs. Both fail on the old `app.py` and pass on the new one.
+- `tests/test_api_entries.py`: updated for the new pair shape.
+
+`pytest -q`: 273 passed (53 new).

@@ -215,16 +215,19 @@ def cancel_edit():
 
 
 def suggest_edit_tags(entry):
+    # Only the 3 base questions go to Claude, never a score question (#22) or its lead-in.
     pairs = [
         (item["question"], st.session_state.get(f"edit_answer_{i}", ""))
         for i, item in enumerate(entry["answers"])
+        if item["question"] in QUESTIONS and (item.get("kind") or "base") == "base"
     ]
     run_suggest(pairs, "edit_")
 
 
 def save_edit(entry):
+    # Keeps each pair's kind and lead-in (#22); an edit changes answers only.
     answers = [
-        {"question": item["question"], "answer": st.session_state[f"edit_answer_{i}"]}
+        {**item, "answer": st.session_state[f"edit_answer_{i}"]}
         for i, item in enumerate(entry["answers"])
     ]
     try:

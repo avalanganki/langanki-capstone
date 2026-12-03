@@ -10,6 +10,8 @@ export const QUESTIONS = [
   'How did you wind down tonight?',
 ]
 
+export const QUESTION_LIST = QUESTIONS.map((question) => ({ question, lead_in: null, kind: 'base' }))
+
 export const NIGHTS = {
   source: 'oura',
   nights: [
@@ -23,7 +25,7 @@ export function defaultRoutes(): Record<string, Handler> {
   return {
     'GET /api/me': { status: 200, body: { signed_in: true } },
     'GET /api/nights': { status: 200, body: NIGHTS },
-    'GET /api/questions': { status: 200, body: { questions: QUESTIONS } },
+    'GET /api/questions': { status: 200, body: { questions: QUESTION_LIST } },
     'GET /api/tags/status': { status: 200, body: { on: true } },
     'POST /api/tags/suggest': { status: 200, body: { tags: [] } },
     'POST /api/entries': (body) => ({ status: 201, body: { id: 1, ...(body as object) } }),
@@ -33,8 +35,9 @@ export function defaultRoutes(): Record<string, Handler> {
 export function fakeApi(overrides: Record<string, Handler> = {}) {
   const routes = { ...defaultRoutes(), ...overrides }
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
+    // An exact path (with its query) wins; otherwise the path without the query.
     const key = `${init?.method ?? 'GET'} ${path}`
-    const handler = routes[key]
+    const handler = routes[key] ?? routes[key.split('?')[0]]
     if (!handler) return new Response(JSON.stringify({ detail: `No fake for ${key}` }), { status: 404 })
     const body = init?.body ? JSON.parse(String(init.body)) : undefined
     const reply = typeof handler === 'function' ? handler(body) : handler
@@ -45,6 +48,11 @@ export function fakeApi(overrides: Record<string, Handler> = {}) {
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
+}
+
+/** Every GET path requested, in order, with its query. */
+export function requestedPaths(fetchMock: ReturnType<typeof fakeApi>, prefix: string): string[] {
+  return fetchMock.mock.calls.map(([p]) => p).filter((p) => p.startsWith(prefix))
 }
 
 /** The parsed JSON body of the first call to `method path`. */

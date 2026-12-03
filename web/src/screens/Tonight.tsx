@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, GENERIC_ERROR, apiGet, apiPost } from '../api'
 import { formatShortDate, formatToday, todayIso } from '../dates'
+import { BASE_QUESTIONS, type Question } from '../questions'
 import { supabase } from '../supabase'
 import { cleanTags, mergeTags } from '../tags'
 import { NightSky } from './NightSky'
@@ -9,11 +10,14 @@ import { Scores } from './Scores'
 
 export const TAGS_OFF = 'Tag suggestions are off (no Claude API key).'
 export const PRIVACY_LINE =
-  "Suggest tags sends only your answers, the questions, and your tag list to Anthropic's " +
+  "Suggest tags sends only your answers to the three nightly questions, the questions, and your tag list to Anthropic's " +
   'Claude API, never Oura data, your name, or email. Anthropic deletes API data within 30 days.'
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 type Load<T> = { state: 'loading' } | { state: 'ok'; data: T } | { state: 'error'; message: string }
 type Pair = { question: string; answer: string }
+type SavedPair = Pair & Pick<Question, 'kind' | 'lead_in'>
 
 function message(err: unknown): string {
   return err instanceof ApiError ? err.message : GENERIC_ERROR
@@ -36,13 +40,14 @@ function useLoad<T>(path: string): Load<T> {
 
 export function Tonight() {
   const nights = useLoad<NightsResponse>('/api/nights')
-  const questionsLoad = useLoad<{ questions: string[] }>('/api/questions')
   const tagsStatus = useLoad<{ on: boolean }>('/api/tags/status')
-  const questions = questionsLoad.state === 'ok' ? questionsLoad.data.questions : []
   const tagsOn = tagsStatus.state === 'ok' && tagsStatus.data.on
 
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [questionsError, setQuestionsError] = useState('')
   const [step, setStep] = useState(0)
-  const [answers, setAnswers] = useState<string[]>([])
+  // Keyed by question text, so a date change keeps the base answers (#22).
+  const [answers, setAnswers] = useState<Record<string, string>>({})
   const [tags, setTags] = useState<string[]>([])
   const [newTag, setNewTag] = useState('')
   const [suggested, setSuggested] = useState<string[]>([])
@@ -54,17 +59,44 @@ export function Tonight() {
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState('')
 
+  // The questions follow the entry date: a score question appears on low or great Oura nights (#22).
+  useEffect(() => {
+    if (!ISO_DATE.test(entryDate)) return
+    let active = true
+    const show = (next: Question[]) => {
+      setQuestions(next)
+      // Answers to questions no longer asked are dropped: a score answer stays only if its question does.
+      const asked = new Set(next.map((q) => q.question))
+      setAnswers((prev) => Object.fromEntries(Object.entries(prev).filter(([q]) => asked.has(q))))
+    }
+    apiGet<{ questions: Question[] }>(`/api/questions?date=${entryDate}`)
+      .then((data) => {
+        if (!active) return
+        setQuestionsError('')
+        show(data.questions)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        setQuestionsError(message(err))
+        show(BASE_QUESTIONS)
+      })
+    return () => {
+      active = false
+    }
+  }, [entryDate])
+
   const onTags = questions.length > 0 && step >= questions.length
-  const answerAt = (i: number) => answers[i] ?? ''
-  const pairs = (): Pair[] => questions.map((question, i) => ({ question, answer: answerAt(i) }))
+  const answerAt = (i: number) => answers[questions[i]?.question] ?? ''
+  const savedPairs = (): SavedPair[] =>
+    questions.map((q) => ({ question: q.question, answer: answers[q.question] ?? '', kind: q.kind, lead_in: q.lead_in }))
+  // Claude gets only the 3 base questions and their answers: never a score question or its lead-in.
+  const basePairs = (): Pair[] =>
+    questions.filter((q) => q.kind === 'base').map((q) => ({ question: q.question, answer: answers[q.question] ?? '' }))
 
   function setAnswer(i: number, text: string) {
     setSaved('')
-    setAnswers((prev) => {
-      const next = [...prev]
-      next[i] = text
-      return next
-    })
+    const question = questions[i].question
+    setAnswers((prev) => ({ ...prev, [question]: text }))
   }
 
   function next(event: FormEvent) {
@@ -84,7 +116,7 @@ export function Tonight() {
     setNewTags([])
     try {
       const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', {
-        pairs: pairs(),
+        pairs: basePairs(),
       })
       const found = result.tags.map((t) => t.tag)
       setTags((prev) => mergeTags(prev, found))
@@ -103,12 +135,12 @@ export function Tonight() {
     try {
       await apiPost('/api/entries', {
         entry_date: entryDate,
-        answers: pairs(),
+        answers: savedPairs(),
         tags,
         suggested_tags: suggested,
       })
       setSaved(`Saved your entry for ${formatShortDate(entryDate)}.`)
-      setAnswers([])
+      setAnswers({})
       setTags([])
       setSuggested([])
       setNewTags([])
@@ -141,29 +173,48 @@ export function Tonight() {
           </p>
         )}
 
-        {questionsLoad.state === 'error' && (
+        <div className="date-field">
+          <label htmlFor="entry-date">Entry date</label>
+          <input
+            id="entry-date"
+            className="field"
+            type="date"
+            value={entryDate}
+            max={todayIso()}
+            onChange={(e) => setEntryDate(e.target.value)}
+          />
+        </div>
+
+        {questionsError && (
           <p className="error" role="alert">
-            {questionsLoad.message}
+            {questionsError}
           </p>
         )}
 
-        {answered.map((question, i) => (
-          <div className="pair" key={question}>
-            <p className="q">{question}</p>
+        {answered.map((q, i) => (
+          <div className="pair" key={q.question}>
+            {q.lead_in && <p className="lead-in">{q.lead_in}</p>}
+            <p className="q">{q.question}</p>
             {answerAt(i).trim() ? <p className="a">{answerAt(i)}</p> : <p className="skipped">Skipped.</p>}
           </div>
         ))}
 
         {questions.length > 0 && !onTags && (
           <form className="fade-in" key={step} onSubmit={next}>
+            {questions[step].lead_in && (
+              <p className="lead-in" id="lead-in">
+                {questions[step].lead_in}
+              </p>
+            )}
             <label className="q" htmlFor="answer">
-              {questions[step]}
+              {questions[step].question}
             </label>
             <textarea
               id="answer"
               className="field area"
               value={answerAt(step)}
               onChange={(e) => setAnswer(step, e.target.value)}
+              aria-describedby={questions[step].lead_in ? 'lead-in' : undefined}
               rows={3}
             />
             <div className="row">
@@ -235,16 +286,6 @@ export function Tonight() {
             ) : (
               tagsStatus.state !== 'loading' && <p className="small">{TAGS_OFF}</p>
             )}
-
-            <label htmlFor="entry-date">Entry date</label>
-            <input
-              id="entry-date"
-              className="field"
-              type="date"
-              value={entryDate}
-              max={todayIso()}
-              onChange={(e) => setEntryDate(e.target.value)}
-            />
 
             {saveError && (
               <p className="error" role="alert">

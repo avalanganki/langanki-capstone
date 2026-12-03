@@ -19,6 +19,11 @@ def pairs(a1="", a2="", a3=""):
     return [{"question": q, "answer": a} for q, a in zip(QUESTIONS, (a1, a2, a3))]
 
 
+def saved(*answers):
+    """Base pairs as stored and returned since #22: with kind and lead_in."""
+    return [{**pair, "kind": "base", "lead_in": None} for pair in pairs(*answers)]
+
+
 def new_entry(date="2026-01-05", answers=None, tags=(), suggested=()):
     return {
         "entry_date": date,
@@ -89,10 +94,10 @@ def test_every_route_needs_sign_in(fake, method, path, body):
 # --- questions ---
 
 
-def test_questions(api):
+def test_questions_without_oura_are_the_base_three(api):
     response = api.get("/api/questions")
     assert response.status_code == 200
-    assert response.json() == {"questions": list(QUESTIONS)}
+    assert response.json() == {"questions": [{"question": q, "lead_in": None, "kind": "base"} for q in QUESTIONS]}
 
 
 # --- create ---
@@ -104,7 +109,7 @@ def test_create_returns_201_with_saved_entry(api, fake):
     body = response.json()
     assert body["id"] == 1
     assert body["entry_date"] == "2026-01-05"
-    assert body["answers"] == pairs(SECRET_ANSWER, "2pm", "Reading")
+    assert body["answers"] == saved(SECRET_ANSWER, "2pm", "Reading")
     assert body["tags"] == ["low energy"]
     assert body["suggested_tags"] == ["low energy"]
     assert body["tag_sources"] == [{"tag": "low energy", "source": "suggested"}]
@@ -213,7 +218,7 @@ def test_update_changes_answers_and_tags(api, fake):
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["answers"] == pairs("Better", "", "Bath")
+    assert body["answers"] == saved("Better", "", "Bath")
     assert body["tags"] == ["stress", "nap"]
     assert body["suggested_tags"] == ["nap"]
     assert body["tag_sources"] == [{"tag": "stress", "source": "typed"}, {"tag": "nap", "source": "suggested"}]
@@ -241,7 +246,7 @@ def test_update_changed_question_is_400(api, fake, answers):
     response = api.put(f"/api/entries/{entry_id}", json={"answers": answers, "tags": []})
     assert response.status_code == 400
     assert response.json() == {"detail": "Unknown question."}
-    assert fake.rows[0]["answers"] == pairs(SECRET_ANSWER, "2pm", "Reading")
+    assert fake.rows[0]["answers"] == saved(SECRET_ANSWER, "2pm", "Reading")
 
 
 def test_update_blank_is_400(api, fake):
@@ -249,7 +254,7 @@ def test_update_blank_is_400(api, fake):
     response = api.put(f"/api/entries/{entry_id}", json={"answers": pairs(" ", "", ""), "tags": []})
     assert response.status_code == 400
     assert response.json() == {"detail": "Answer at least one question to save."}
-    assert fake.rows[0]["answers"] == pairs(SECRET_ANSWER, "2pm", "Reading")
+    assert fake.rows[0]["answers"] == saved(SECRET_ANSWER, "2pm", "Reading")
 
 
 def test_update_missing_is_404(api):

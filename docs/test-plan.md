@@ -161,6 +161,20 @@ The "every test passes without real services" AC appears in each issue. The whol
 | AC5 Save matches Streamlit's messages | `Tonight › save` (4 tests) |
 | AC7 Claude gets no scores, nothing is logged | `Tonight › Suggest tags sends only the pairs...`, `Tonight › never logs answers, tags, or scores` |
 
+### #22 Score-aware questions
+| AC | Test(s) |
+|---|---|
+| AC1 Under 70 adds a question with a plain lead-in | `test_bands_and_boundaries`, `test_low_night_adds_score_question`, `Tonight › shows the lead-in above the score question...` |
+| AC2 85+ (nothing under 70) says which score was high | `test_bands_and_boundaries`, `test_high_night_adds_score_question` |
+| AC3 70 to 84, sample, no ring data, or not connected: only the usual 3 | `test_bands_and_boundaries`, `test_missing_scores`, `test_not_connected_is_base_three`, `test_sample_data_never_triggers`, `test_no_ring_data_is_base_three`, `test_uses_the_night_dated_the_same_as_the_entry`, `Tonight › shows no lead-in on an ordinary night` |
+| AC4 Changing the date matches that day and keeps the usual answers | `Tonight › changing the date reloads the questions...`, `Tonight › drops the score answer when the score question changes...` |
+| AC5 Suggest never sends the score answer or lead-in; privacy line says so | `test_suggest_with_a_score_pair_is_400_and_claude_is_never_called` (4 cases), `Tonight › Suggest tags sends only the 3 usual pairs...`, `test_edit_suggest_sends_only_base_pairs` |
+| AC6 Save stores the extra question and lead-in, and it opens and edits in Past entries | `test_save_and_read_back_a_score_pair`, `test_edit_keeps_kind_and_lead_in`, `test_old_entries_read_as_base`, `Tonight › Save sends every pair with its kind and lead-in`, `test_entry_with_score_pair_opens_edits_and_saves` |
+| AC7 Neutral wording, never a cause | `test_wording_is_neutral`, plus Ava's wording approval |
+| AC8 Both suites pass with nothing real | `pytest` 273 passed, `npm test` 49 passed |
+
+Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an invented question, two score questions, a repeated question (`test_save_refuses_*`), a bad date (`test_bad_date_is_422`), a database error (`test_database_error_is_503_and_logs_no_scores`, `Tonight › a questions error falls back...`).
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

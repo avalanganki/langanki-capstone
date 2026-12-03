@@ -41,7 +41,7 @@ When I'm winding down for bed, I want to quickly capture what happened in the co
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-1 | Connect to the Oura API and fetch daily summaries: sleep score, readiness, and average HRV | Must |
-| FR-2 | Ask 3 to 5 contextual questions each night. App code picks score-aware questions from a fixed set using that day's Oura data; Claude may only use the written answers | Must |
+| FR-2 | Ask 3 to 5 contextual questions each night. App code picks score-aware questions from a fixed set using that day's Oura data: at most one score question a night, never sent to Claude (its question, lead-in, and answer). Claude may only use the written answers to the base questions | Must |
 | FR-3 | Accept free-text answers and save each entry with a date | Must |
 | FR-4 | Extract structured tags from answers | Must |
 | FR-5 | Link each evening entry to the following night's sleep data | Must |
