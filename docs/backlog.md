@@ -101,7 +101,7 @@ Decisions (2026-11-28, Ava): Both pieces are wanted, not one or the other. App c
 ### US08 Patterns dashboard
 As Ava, I want a Patterns tab that shows my Oura scores next to my tags, so I can see which habits line up with better or worse nights without reading each entry. Source: PRD FR-6 (Should) and FR-7 (Should).
 
-Decisions (2026-12-03, Ava): a separate tab beside Tonight and Past entries, in the new UI only.
+Decisions (2026-12-03, Ava): a separate tab beside Tonight and Past entries, in the new UI only. Later the same day: it shows trend metrics over the last 14 days, including tags, and after saving on Tonight the app goes straight to it. Past entries stays as it is.
 
 Rules it must follow (CLAUDE.md, PRD):
 - App code computes every number. Nothing on this tab, and nothing derived from scores, ever goes to Claude (Oura API agreement Sec. 4(d)).
@@ -196,3 +196,12 @@ Left open when #25 was merged at Ava's request (2026-12-03). First add `http://l
 - cancel a Connect at Oura and see the "cancelled" message
 
 No screenshots of real data. Labels: v0.6.0, US06.
+
+### Suggest tags respects tags already added
+Found by Ava in the #23 check-in (2026-12-03). She typed "less caffeine", and Suggest tags then added "caffeine". Claude sees the known tags but not the tags already on tonight's entry, and the merge only skips exact matches. Fix: send the entry's current tags with the request, add a prompt rule not to suggest a tag that means the same as one already added, and drop a suggestion in code when it is contained in, or contains, an added tag. Labels: v0.4.0, US04, bug. See `docs/todo.md`.
+
+### Refresh the nightly questions for demo users
+Decided by Ava 2026-12-03: the 3 base questions become "How was your energy today?", "Did you have caffeine today? When?", and "What did you do in the last hour before bed?". Same topics, broader, so they fit anyone in a demo while keeping the energy, caffeine, and evening signals the dashboard needs. No alcohol anywhere in the project: remove "alcohol" and "no alcohol" from the seed tags and the synthetic fixtures. The old wording stays accepted for old entries (edit, Suggest tags, follow-up), so nothing saved breaks. Labels: v0.7.0, US07. See `docs/todo.md`.
+
+### Synthetic demo data in the patterns-demo project
+Decided by Ava 2026-12-03: a seed script fills the separate `patterns-demo` Supabase project with made-up entries (new questions, no alcohol) and made-up Oura nights, so graders see realistic data and none of Ava's. Ava's own project and test entries are left alone. Comes after the question refresh. Labels: v0.6.0, US06. See `docs/todo.md`.

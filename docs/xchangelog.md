@@ -46,5 +46,6 @@ Completed items moved from `docs/todo.md`.
 
 - [x] #22 US07 Score questions: one extra question with a plain lead-in when readiness or sleep was under 70 or 85+, picked by app code and never sent to Claude; the entry date moved above the questions. Merged 2026-12-03 at Ava's request. Ava's real check-in and her approval of the four wordings were not recorded before the merge, so they're still open (backlog: "Check #22 score questions in a real check-in"). Fixed while building: Streamlit's edit save dropped `kind` and `lead_in`, and the web tests had been passing on the fallback questions. Evidence: `docs/features/web.md`, `docs/features/backend.md`
 
-Combined `main` after both merges: `pytest` 280 passed, `npm test` 75 passed, build and lint clean.
+- [x] #23 US07 Claude follow-up: one short neutral follow-up after the usual questions, written from the 3 base answers only, or none; optional, never blocks Save; Suggest tags may use it. Merged 2026-12-03. Ava did a real check-in ("Worked well!", "I liked the follow ups"). Real-Claude check: 5 of 5 synthetic nights got a sensible follow-up at $0.0027 a night. Main after merge: `pytest` 361 passed, `npm test` 102 passed. Evidence: `docs/features/web.md`, `docs/features/backend.md`, `docs/features/tags.md`. Closes out US07 with #22.
 
+Combined `main` after both merges: `pytest` 280 passed, `npm test` 75 passed, build and lint clean.
