@@ -16,19 +16,24 @@ NO_RING_DATA = "no_ring_data"
 NOT_FETCHED = "not_fetched"
 
 
-def next_night_date(entry_date):
+def next_night_date(entry_date, offset_days=1):
+    """The night dated offset_days after the entry. 1 is the night after; 0 is the night before (#24)."""
     day = datetime.date.fromisoformat(str(entry_date))
-    return (day + datetime.timedelta(days=1)).isoformat()
+    return (day + datetime.timedelta(days=offset_days)).isoformat()
 
 
-def link_entries(entries, nights):
-    """For each entry, in order: {"entry", "night_date", "night", "status"}."""
+def link_entries(entries, nights, offset_days=1):
+    """For each entry, in order: {"entry", "night_date", "night", "status"}.
+
+    offset_days=1 (default) is the night after the entry, used for patterns (FR-5).
+    offset_days=0 is the night before: the sleep that ended the morning of the entry's day.
+    """
     by_date = {n["night_date"]: n for n in nights}
     oldest = min(by_date) if by_date else None
     newest = max(by_date) if by_date else None
     links = []
     for entry in entries:
-        night_date = next_night_date(entry["entry_date"])
+        night_date = next_night_date(entry["entry_date"], offset_days)
         night = by_date.get(night_date)
         if night is not None:
             status = LINKED
