@@ -199,3 +199,5 @@ Tests: `tests/test_refresh_questions.py` (9):
 Putting an alcohol seed tag back fails 2 of them. Streamlit's tests, the web fallback list, and the web test helpers use the new wording.
 
 `pytest -q`: 384 passed. `npm test`: 112 passed.
+
+Real-Claude tag check after #27 (2026-12-03, `scripts/check_tags.py`, `claude-opus-5-5`): **12 of 12** synthetic cases matched with the new questions and the rewritten cases, the same as before. 11 Claude calls (the all-blank case makes none), 8,551 input and 247 output tokens, about $0.0391 total, or $0.0036 per night.
