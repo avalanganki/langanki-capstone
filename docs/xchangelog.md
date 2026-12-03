@@ -39,3 +39,11 @@ Completed items moved from `docs/todo.md`.
 - [x] #19 US06 Entry and tag routes: entries CRUD and Suggest tags in the API, with Streamlit's messages; no journal text in errors or logs. Merged 2026-11-12. Evidence: `docs/features/backend.md`
 - [x] #20 US06 Password sign-in: email and password beside the magic link, plus `scripts/set_password.py`; sign-ups still off. Merged 2026-11-12. Ava signed in and checked a wrong password (screenshots waived by Ava). Evidence: `docs/features/web.md`
 - [x] #21 US06 Tonight screen: last night's rings and HRV, questions one at a time with Back and skip, tag pills, Suggest tags, entry date, and Save through the API. Merged 2026-11-23. Ava did a real check-in and everything worked, including her own Oura nights on the scores card. Her request for a side hamburger menu to resync Oura went to the backlog (Oura settings). Evidence: `docs/features/web.md`
+- [x] #24 US06 Past entries screen: bottom tab bar (Tonight, Past entries), list newest first with count, open with a sleep card for the night before and that night, answers, "(suggested)" marks, edit and delete with confirm. Merged 2026-12-03 at Ava's request. During review in the running app, Ava asked for both nights and a bigger card, and both were built before the merge. A full AC check-in (AC7 phone width) was not recorded. Evidence: `docs/features/web.md`, `docs/features/backend.md`
+
+## v0.7.0
+
+- [x] #22 US07 Score questions: one extra question with a plain lead-in when readiness or sleep was under 70 or 85+, picked by app code and never sent to Claude; the entry date moved above the questions. Merged 2026-12-03 at Ava's request. Ava's real check-in and her approval of the four wordings were not recorded before the merge, so they're still open (backlog: "Check #22 score questions in a real check-in"). Fixed while building: Streamlit's edit save dropped `kind` and `lead_in`, and the web tests had been passing on the fallback questions. Evidence: `docs/features/web.md`, `docs/features/backend.md`
+
+Combined `main` after both merges: `pytest` 280 passed, `npm test` 75 passed, build and lint clean.
+

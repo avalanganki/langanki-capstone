@@ -78,7 +78,7 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Frontend skeleton (issue #18, see `docs/todo.md`; magic-link sign-in chosen by Ava 2026-11-05, sign-ups off; also creates Ava's Supabase Auth user and sets `ALLOWED_USER_ID`): Vite + React + TypeScript, theme tokens from `themes.md` (night and cream palettes, Fraunces and Nunito Sans), Supabase sign-in, an API client, and Vitest.
 - Password sign-in (issue #20, see `docs/todo.md`; added by Ava 2026-11-12 because Outlook was down and the magic link couldn't arrive): email and password beside the magic link, sign-ups still off, plus `scripts/set_password.py` to set the password without email.
 - Tonight screen (issue #21, done, see `docs/xchangelog.md`; includes the read-only `GET /api/nights` route, questions one at a time): night-sky header, score rings (sample nights labeled as sample), the three questions, Suggest tags with "New tags" and the privacy line, tag chips, and Save.
-- Past entries screen: list, open, edit, delete, "(suggested)" marks, the "Next night" line, and the "Evening before" tags beside each night (absorbs #15 if not built in Streamlit).
+- Past entries screen (issue #24, done, see `docs/xchangelog.md`): list, open, edit, delete, "(suggested)" marks, and a sleep card with the night before and that night. The "Evening before" tags beside each night (#15) are left for the Patterns dashboard.
 - Oura settings: connect, refresh with "Last updated", and disconnect. Ava confirmed 2026-12-03 (during #24): there must be a way to update the Oura data from the Tonight page itself. Ava asked 2026-11-17, during the #21 check-in, for a hamburger menu at the side of the Tonight screen to resync Oura data (the scores card showed her real but old nights, because the new UI has no refresh yet). The menu opens a side panel with "Refresh Oura data" and "Last updated", and is the home for connect, disconnect, and sign out. Needs the nights refresh API route (see API routes above).
 - Deploy: one Render web service per copy (confirmed by Ava 2026-11-05; second copy for the demo decided 2026-12-03), each serving the API and the built frontend, with secrets in its environment. The real copy registers its live Oura redirect URI. The demo copy uses its own Supabase project and a seed script for the synthetic entries and nights, with a demo login for graders. Open question for the issue: whether the demo shows Oura connect at all.
 - Retire Streamlit: remove `app.py`, its AppTest tests, and the dependency once the new UI is at parity; update CLAUDE.md's run table.
@@ -93,7 +93,7 @@ Why now (2026-11-28): FR-2 was put off three times: 3 fixed questions "until FR-
 
 Decisions (2026-11-28, Ava): Both pieces are wanted, not one or the other. App code picks at most one score question from a fixed set: low is under 70, great is 85 or higher, HRV is not a trigger, and only real Oura nights count. The score question, its lead-in, and its answer never go to Claude, because a question that only appears on certain nights reveals Oura-derived information. Claude may add one follow-up written only from the 3 base questions and answers, or none, and it fails quietly. Built in the React UI; Streamlit only has to keep opening those entries.
 
-- Score questions: one extra question with a plain lead-in on low or great nights; the entry date moves above the questions. Issue #22, see `docs/todo.md`.
+- Score questions: one extra question with a plain lead-in on low or great nights; the entry date moves above the questions. Issue #22, done, see `docs/xchangelog.md`.
 - Follow-up: one short neutral Claude follow-up from the base answers, never about screen use. Issue #23. Parked 2026-12-03 (Ava) until after the Dec 11 Capstone, so the UI and deploy come first.
 
 ## v0.8.0
@@ -183,3 +183,6 @@ Found in the D12 fresh-clone test (2026-12-03). In a brand-new venv, the first `
 
 ### Tonight: reuse TagEditor
 Found building #24 (2026-12-03). Past entries' edit form uses a new `web/src/screens/TagEditor.tsx` for the tag pills and "Add a tag". Tonight still has its own copy of the same markup. It wasn't switched in #24 to avoid a merge conflict with #22, which also changes `Tonight.tsx`. After #22 merges, make Tonight use `TagEditor`, keeping its tests passing unchanged. Labels: v0.6.0, US06.
+
+### Check #22 score questions in a real check-in
+Left open when #22 was merged at Ava's request (2026-12-03). Do one real check-in on a morning whose readiness or sleep was under 70 or 85+. Check that the lead-in and extra question show, that a mid-range date shows only the usual 3, and that changing the date keeps the answers. Then approve or change the four wordings in `questions.py`. No screenshots of real data. Labels: v0.7.0, US07.
