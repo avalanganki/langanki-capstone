@@ -338,3 +338,18 @@ Tests:
 Proof: turning off the real-connection check fails 1 test, and turning off the same-project check fails 1. Both were reverted.
 
 `pytest -q`: 407 passed. `npm test`: 113 passed.
+
+### Seed run (2026-12-03)
+
+Ava created the `patterns-demo` project and ran migrations 0002 to 0005 in its SQL Editor.
+- **First seed attempt:** refused, with nothing changed. The tables weren't visible yet, then the API answered `42501 permission denied`. Newer Supabase projects don't grant new tables to the API roles automatically, so the app's secret key (service_role) couldn't use them. Ava's older project has these grants.
+- **Fix:** new migration `0006_grant_service_role.sql` grants the three tables only to service_role. The browser's publishable key still gets nothing, and RLS stays on with no policies. Ava ran it in the demo project.
+- **Any new Supabase project needs 0002 to 0006.** It's safe to run 0006 on a project that already has the grants.
+
+Result of `scripts/seed_demo.py`: "Seeded patterns-demo: 20 entries and 21 nights, 2026-11-12 to 2026-12-03, plus the placeholder Oura connection. All made up."
+
+Read back through the app's own code:
+- Tonight shows the 14 latest nights, ending 2026-12-03.
+- 19 entries link to a next night with values, and 1 shows "No ring data".
+- 7 entries have a score question and 3 have a follow-up.
+- Nothing mentions the excluded topic.
