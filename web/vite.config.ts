@@ -10,6 +10,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': 'http://localhost:8000',
+      '/env.js': 'http://localhost:8000', // #30: runtime Supabase settings from the API
     },
   },
   test: {

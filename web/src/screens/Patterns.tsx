@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiGet } from '../api'
-import { formatShortDate, formatToday } from '../dates'
+import { formatShortDate, formatToday, todayIso } from '../dates'
 import { DEMO, FROM_OURA, showValue } from '../nights'
 import type { Oura } from '../oura'
 import {
@@ -28,7 +28,8 @@ export function Patterns({ active, version, saved, oura }: { active: boolean; ve
   useEffect(() => {
     if (!active) return
     let on = true
-    apiGet<PatternsResponse>('/api/patterns')
+    // The browser's own date: the live server runs on UTC, already tomorrow on a US evening (#30).
+    apiGet<PatternsResponse>(`/api/patterns?to=${todayIso()}`)
       .then((data) => on && setLoad({ state: 'ok', data }))
       .catch((err: unknown) => on && setLoad({ state: 'error', message: err instanceof ApiError ? err.message : GENERIC_ERROR }))
     return () => {

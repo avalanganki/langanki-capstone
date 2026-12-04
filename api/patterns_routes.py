@@ -5,8 +5,9 @@ Sec. 4(d)). Never log health values.
 """
 
 import datetime
+from typing import Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 import config
 import entries
@@ -20,11 +21,16 @@ router = APIRouter(prefix="/api", dependencies=[Depends(require_user)])
 
 
 @router.get("/patterns")
-def get_patterns():
+def get_patterns(to: Optional[datetime.date] = None):
+    """`to` is the browser's own date (#30): the server runs on UTC, which is already tomorrow
+    on a US evening. Defaults to the server's date; never more than a day ahead of it."""
+    today = datetime.date.today()
+    if to is not None and to > today + datetime.timedelta(days=1):
+        raise HTTPException(status_code=400, detail="Invalid date.")
     with database() as client:
         if oura.load_connection(client) is None:
             return {"source": "none"}  # never sample data
         stored = links.load_stored_nights(client)
         rows = entries.list_entries(client)
-    summary = patterns.summarize(rows, stored, datetime.date.today())
+    summary = patterns.summarize(rows, stored, to or today)
     return {"source": "demo" if config.is_demo() else "oura", **summary}

@@ -172,3 +172,18 @@ def test_route_never_logs_values(signed_in, caplog):
     get(client)
     assert str(MARKER) not in caplog.text
     assert "patterns" not in json.dumps([r.message for r in caplog.records]).lower() or str(MARKER) not in caplog.text
+
+
+def test_window_ends_on_the_browsers_date(signed_in):
+    # The live server runs on UTC (#30): the browser sends its own date.
+    yesterday = datetime.date.today() - datetime.timedelta(days=1)
+    client = FakeClient(connection=CONNECTION)
+    with patch("db.get_client", return_value=client):
+        body = TestClient(app).get(f"/api/patterns?to={yesterday.isoformat()}").json()
+    assert body["to"] == yesterday.isoformat()
+
+
+def test_a_date_far_ahead_is_refused(signed_in):
+    ahead = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()
+    with patch("db.get_client", return_value=FakeClient(connection=CONNECTION)):
+        assert TestClient(app).get(f"/api/patterns?to={ahead}").status_code == 400

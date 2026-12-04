@@ -121,6 +121,13 @@ The tests mock Supabase, Oura, and Claude, so they need no keys and no internet.
 | Suggest tags or Connect Oura fails | A `YOUR_..._HERE` placeholder is still in `.env`. Blank it or add a real key. |
 | Oura sign-in fails | The redirect URI must match exactly. Oura also needs an active membership. |
 
+## Live
+
+- Ava's app: https://patterns-journal.onrender.com (her account only)
+- Demo with made-up data: https://patterns-demo.onrender.com (ask Ava for the demo login)
+
+The free servers sleep when idle, so the first load takes about a minute. Deploy steps: [docs/deploy.md](docs/deploy.md).
+
 ## More
 
 - Code: `app.py` (Streamlit), `api/` (FastAPI), `web/` (React), shared logic in the root `.py` files, tests in `tests/`

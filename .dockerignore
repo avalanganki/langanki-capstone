@@ -1,0 +1,19 @@
+# Never in the image: secrets, local environments, build output, and personal files.
+.env
+.env.*
+.venv
+**/node_modules
+web/dist
+.git
+.pytest_cache
+**/__pycache__
+.agents
+.claude
+D0*.md
+D1*.md
+CP-M4.md
+skills-lock.json
+tests
+scripts
+docs
+.DS_Store
