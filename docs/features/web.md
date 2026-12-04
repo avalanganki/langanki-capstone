@@ -349,3 +349,57 @@ No screenshots of real data.
 Proof: sending the score pair in the follow-up request fails 1 test. Never treating a follow-up as stale fails 1. Both were reverted. While writing these, one first draft of a test turned out not to test what its name said: its "all blank" half still typed an answer. It was split into two clean tests.
 
 `npm run build` and `npm run lint` are clean. `pytest -q`: 361 passed.
+
+## Patterns dashboard (issue #29)
+
+Built on 2026-12-03 on `dev/29-patterns-dashboard`. Decided by Ava: a separate tab, the last 14 days with tags, and saving on Tonight goes straight to it. Past entries stays as it is.
+
+What it shows (`src/screens/Patterns.tsx`, `TrendChart.tsx`, `src/patterns.ts`):
+- **A third tab, Patterns.** After Save on Tonight, the app switches here and shows "Saved your entry for…". It reloads on every open and after any Oura action.
+- **The source line:** "Last 14 nights, Nov 20 to Dec 3." followed by "From your Oura ring." or, on the demo copy, "Demo data. Not real Oura data."
+- **Averages:** three tiles (sleep score, readiness, HRV), each with its night count.
+- **Sleep score and readiness chart:**
+  - One 0 to 100 axis, 2px lines, 8px dots with a 2px ring, a legend, and end labels.
+  - A night with no ring data is a gap, never 0.
+  - Hovering, tapping, or using the arrow keys moves a dashed crosshair. A readout **under** the chart (never over it) gives the night's date, both scores, and the tags from the evening before. Escape clears it.
+- **HRV chart:** its own small chart with the same behavior and no legend box. HRV has a different scale, so there's no second axis. The ticks are round tens.
+- **Tags and the night after:** one card per tag, worded from a fixed template, for example "Nights after late caffeine: sleep score 68 (3 nights). Other nights: 78.3 (9 nights).", with readiness and HRV lines. Below the cards: "Not enough nights yet to compare: …" with both counts per tag.
+- **Night by night:** a table, newest first, with "No data" for gaps and the evening's tags. This is the charts' table view.
+- **The note:** "Possible patterns from your own nights, never causes. Not medical advice."
+- **Not connected:** "Connect your Oura ring to see patterns." and Connect Oura, with no sample data. **Too few nights:** "Not enough nights yet."
+
+Decided while building:
+- **Dark, not cream.** The screen opens right after the bedtime check-in, and `themes.md` says no cream screen at bedtime.
+- **Chart colors were checked with the dataviz validator** on the cocoa card (`#2a2326`):
+  - The app's own rose and amber failed (too pale, and too close even for full color vision).
+  - Sleep score `#e24d8b` and readiness `#d28e05` pass every check, including colorblind separation. HRV is `#338ced`.
+  - Labels and values stay in the text colors, never the series color.
+- **Rendered and looked at, not just tested:** a screenshot with the demo data at a forced 360px width. That first look moved the readout from over the chart to under it, rounded the HRV ticks, made the axis text 10px, and confirmed nothing scrolls sideways (wide children scroll inside their box).
+
+Tests: `Patterns.test.tsx` (13):
+- after Save, Patterns opens with the message
+- averages with counts
+- the chart: legend, gap paths, dot count, and the keyboard readout with tags, "No data", and Escape
+- the HRV chart with no legend
+- tag cards from the template, the too-few line, and their order
+- no cause wording, and the note
+- the table
+- not connected, demo label, too few nights
+- reloads on every open; the API error
+- no logging
+
+Three follow-up tests now expect the saved message on both screens, and the fake API has a default `/api/patterns`.
+
+Proof:
+- Drawing lines through missing nights fails 1 test.
+- Not switching after Save fails 1.
+- Both were reverted.
+
+`npm test`: 126 passed. `npm run build` and `npm run lint` are clean.
+
+### Check (AC1 to AC6)
+
+To do by Ava on http://localhost:5173 in a phone-sized window, with her own data or the demo project, and no screenshots of real data:
+- save a check-in and land on Patterns
+- read a night on the chart (tap, or the arrow keys)
+- check that the tag cards make sense, with their night counts

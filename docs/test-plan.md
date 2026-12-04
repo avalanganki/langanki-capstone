@@ -238,6 +238,17 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC4 Pointed at Ava's project by mistake: refuses, changes nothing | `test_refuses_avas_own_project`, `test_refuses_a_project_with_a_real_oura_connection_and_changes_nothing`, `test_refuses_without_env_demo`, `test_refuses_placeholders`, `test_refuses_when_tables_are_missing` |
 | AC5 Both suites pass with nothing real | `pytest` 407 passed, `npm test` 113 passed |
 
+### #29 Patterns dashboard
+| AC | Test(s) |
+|---|---|
+| AC1 Saving opens Patterns | `Patterns › saving on Tonight opens Patterns...` |
+| AC2 14 nights of sleep and readiness on a chart, HRV on its own, gaps for no ring data | `Patterns › charts sleep and readiness...` (gap paths), `› charts HRV on its own...`, `test_window_is_14_nights_ending_today_oldest_first`, `test_missing_nights_and_values_are_gaps_never_zero` |
+| AC3 Hover or tap a night: date, scores, tags from the evening before | `Patterns › charts sleep and readiness...` (keyboard readout), `test_tags_come_from_the_evening_before` |
+| AC4 Tag cards with counts on every number | `Patterns › words tag cards from the template...`, `test_tag_card_compares_with_and_without_with_counts`, `test_three_and_three_rule_and_sorting`, `test_other_nights_need_an_entry_the_evening_before`, `test_no_ring_nights_are_left_out_of_every_count`, `test_a_missing_value_only_drops_out_of_its_own_average` |
+| AC5 Never a cause; the not-medical-advice note | `Patterns › never says a habit causes a score...`, `test_module_never_talks_about_causes_or_calls_claude` |
+| AC6 Not connected: Connect, no sample; demo labeled | `Patterns › not connected...`, `› labels demo data...`, `test_not_connected_is_none_and_never_sample`, `test_demo_source` |
+| AC7 Both suites pass with nothing real | `pytest` 423 passed, `npm test` 126 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

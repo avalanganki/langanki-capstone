@@ -40,7 +40,7 @@ function useLoad<T>(path: string, version = 0): Load<T> {
   return load
 }
 
-export function Tonight({ oura }: { oura: Oura }) {
+export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: string) => void }) {
   // Reloads after an Oura refresh, connect, or disconnect (#25).
   const nights = useLoad<NightsResponse>('/api/nights', oura.version)
   const tagsStatus = useLoad<{ on: boolean }>('/api/tags/status')
@@ -182,7 +182,8 @@ export function Tonight({ oura }: { oura: Oura }) {
         tags,
         suggested_tags: suggested,
       })
-      setSaved(`Saved your entry for ${formatShortDate(entryDate)}.`)
+      const message = `Saved your entry for ${formatShortDate(entryDate)}.`
+      setSaved(message)
       setAnswers({})
       setFollow(null)
       setTags([])
@@ -191,6 +192,7 @@ export function Tonight({ oura }: { oura: Oura }) {
       setSuggestError('')
       setStep(0)
       setEntryDate(todayIso())
+      onSaved?.(message) // Tabs opens Patterns (#29)
     } catch (err) {
       setSaveError(message(err)) // nothing is cleared
     } finally {

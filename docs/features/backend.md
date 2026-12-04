@@ -353,3 +353,29 @@ Read back through the app's own code:
 - 19 entries link to a next night with values, and 1 shows "No ring data".
 - 7 entries have a score question and 3 have a follow-up.
 - Nothing mentions the excluded topic.
+
+## Patterns dashboard (issue #29)
+
+Built on 2026-12-03 on `dev/29-patterns-dashboard`. Source: PRD FR-6 and FR-7.
+
+What it does:
+- **`patterns.py`** (new, pure app code). `summarize(entries, nights, today, days=14)` returns:
+  - the 14 nights ending today, oldest first, each with its scores and the tags from the evening before. The entry dated D goes with the night dated D + 1. A missing night or value is `None`, a gap, never 0.
+  - `averages`: each `{"avg", "nights"}`, over nights with a value
+  - `tags`: one card per tag with at least 3 nights with it and 3 without. Each score's average is given with the tag and without it, each with its own count. "Without" means nights after an evening that has an entry without the tag: a night with no entry says nothing either way. Sorted by night count, then name.
+  - `too_few`: every other tag, with both counts, so "11 with, 1 without" reads as too few to compare, not as missing
+- **`GET /api/patterns`** (new `api/patterns_routes.py`, needs sign-in). Not connected: `{"source": "none"}`, never sample data. The demo copy gives `source: "demo"`. A database error is 503, and no values are logged.
+- Nothing here goes to Claude, and the module never words a cause.
+
+Tests: `tests/test_patterns.py` (16):
+- the 14-night window; tags from the evening before; gaps never 0
+- no-ring nights out of every count; the card numbers; "other nights" need an entry
+- the 3-and-3 rule and sorting; a missing value drops only out of its own average
+- the demo pattern shows; no cause wording or Claude in the module
+- the route: sign-in, not connected (never sample), connected, demo, 503, no value in logs
+
+Proof:
+- Counting nights with no entry as "other nights" fails 2 tests.
+- That was reverted.
+
+`pytest -q`: 423 passed.

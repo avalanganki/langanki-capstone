@@ -30,6 +30,7 @@ export function defaultRoutes(): Record<string, Handler> {
     'GET /api/questions': { status: 200, body: { questions: QUESTION_LIST } },
     'GET /api/tags/status': { status: 200, body: { on: true } },
     'GET /api/oura/status': { status: 200, body: OURA_CONNECTED },
+    'GET /api/patterns': { status: 200, body: { source: 'none' } },
     'POST /api/tags/suggest': { status: 200, body: { tags: [] } },
     'POST /api/questions/follow-up': { status: 200, body: { question: null } },
     'POST /api/entries': (body) => ({ status: 201, body: { id: 1, ...(body as object) } }),

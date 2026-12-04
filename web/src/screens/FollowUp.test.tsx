@@ -108,7 +108,7 @@ describe('Claude follow-up (#23)', () => {
     await answerBase()
     expect(await screen.findByRole('region', { name: 'Tags' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await screen.findByText(/^Saved your entry for/)
+    await screen.findAllByText(/^Saved your entry for/) // shown on Tonight and on Patterns (#29)
     expect((sentBody(fetchMock, 'POST', '/api/entries') as { answers: unknown[] }).answers).toHaveLength(3)
   })
 
@@ -119,7 +119,7 @@ describe('Claude follow-up (#23)', () => {
     expect(await screen.findByRole('region', { name: 'Tags' })).toBeInTheDocument()
     expect(screen.queryByText('boom')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText(/^Saved your entry for/)).toBeInTheDocument()
+    expect((await screen.findAllByText(/^Saved your entry for/)).length).toBeGreaterThan(0)
   })
 
   it('is not asked for when Claude is off', async () => {
@@ -177,7 +177,7 @@ describe('Claude follow-up (#23)', () => {
       { question: FOLLOW, answer: 'About 40 minutes', kind: 'follow_up' },
     ])
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await screen.findByText(/^Saved your entry for/)
+    await screen.findAllByText(/^Saved your entry for/) // shown on Tonight and on Patterns (#29)
     const saved = sentBody(fetchMock, 'POST', '/api/entries') as { answers: unknown[] }
     expect(saved.answers[3]).toEqual({ question: FOLLOW, answer: 'About 40 minutes', kind: 'follow_up', lead_in: null })
   })
