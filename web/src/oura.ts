@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiGet, apiPost } from './api'
 
-export type OuraStatus = { configured: boolean; connected: boolean; last_updated: string | null }
+export type OuraStatus = { configured: boolean; connected: boolean; last_updated: string | null; demo?: boolean }
 
 export const CALLBACK_PATH = '/oura/callback'
 export const CONNECT_PROMPT = 'Connect your Oura ring to see your scores.'
 export const NOT_SET_UP = "Oura isn't set up on this server."
+export const DEMO_OFF = 'Oura is off in the demo.' // #28
 export const NO_NIGHTS_YET = 'No nights from Oura yet.'
 export const CONNECTED = 'Connected to Oura.'
 export const NOT_CONNECTED = "Oura isn't connected."

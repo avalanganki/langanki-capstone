@@ -26,3 +26,8 @@ def _load():
 def get(name, default=""):
     _load()
     return (os.environ.get(name) or default).strip()
+
+
+def is_demo():
+    """True on the patterns-demo copy (#28): its nights are made up, and Oura connect and refresh are off."""
+    return get("PATTERNS_DEMO").lower() in ("1", "true", "yes")

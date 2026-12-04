@@ -304,3 +304,52 @@ Proof: letting any text pass as a follow-up fails 8 tests. It was reverted.
 ### Check: real Claude (AC6)
 
 `scripts/check_follow_up.py` runs the first 5 synthetic nights in `tests/fixtures/tag_cases.json` against the real API. It prints each night's answers, the follow-up it wrote (or none), and the cost per night. Run by hand only. Results go in `docs/features/tags.md`.
+
+## Demo data (issue #28)
+
+Built on 2026-12-03 on `dev/28-demo-data`. Decided by Ava: made-up data goes only into the separate `patterns-demo` Supabase project. Her own project is left alone.
+
+What it does:
+- **`demo_data.py`** (pure) `build(today)` returns made-up rows for the 3 weeks ending `today`. It's seeded, so it's the same for a given date.
+  - 21 nights, with one gap for no ring data, and 20 entries, with one evening skipped.
+  - Entries use the new questions (#27). On low or great mornings they add a score question (#22), and 3 have a follow-up (#23).
+  - Tags come from the seed tags, mostly marked as suggested. Only the tracked habits appear: caffeine, workouts, stress, naps, and the last hour before bed.
+  - In this made-up data, late caffeine, late workouts, late screens, late meals, and stress nudge the next night down, and reading and meditation nudge it up, plus noise. This is so the dashboard has something to show, never a claim about real causes.
+- **`scripts/seed_demo.py`** (run by hand) reads only `.env.demo`, which is gitignored. It refuses, changing nothing, if:
+  - `.env.demo` is missing or holds placeholders
+  - its URL is the same as `.env`'s, which is Ava's project
+  - a table is missing (it says to run migrations 0002 to 0005 in the demo SQL Editor)
+  - the project holds an Oura connection that isn't the demo placeholder
+
+  Otherwise it clears the demo entries, nights, and connection, then writes the made-up data and a placeholder connection (`demo-not-a-real-token`) so the app shows the nights. It prints counts only, and it's safe to rerun.
+- **Demo mode** (`PATTERNS_DEMO=true`, set on the demo copy only):
+  - `/api/nights` returns `source: "demo"`.
+  - `/api/oura/status` returns `demo: true, configured: false`. Connect, callback, refresh, and disconnect are 409 "Oura is off in the demo."
+  - The web shows "Demo data. Not real Oura data." under the scores, and "Oura is off in the demo." with no Oura buttons, on Tonight and in the menu.
+
+Tests:
+- `tests/test_demo_data.py` (23):
+  - the builder: same output for the same date; three weeks ending today with the gap and the skipped evening; dates follow the run day; every entry passes the app's own save checks; score pairs only on low or great mornings; 3 follow-ups; realistic values; no excluded topic; the made-up pattern is there
+  - every refusal, including "nothing changed"
+  - clear, then write, then rerun
+  - demo mode in the API, and the `PATTERNS_DEMO` values
+- Vitest: the demo labels on Tonight and in the menu. This test caught a real bug: the placeholder connection counted as connected, so Tonight still showed a Refresh button. It's now hidden in the demo.
+
+Proof: turning off the real-connection check fails 1 test, and turning off the same-project check fails 1. Both were reverted.
+
+`pytest -q`: 407 passed. `npm test`: 113 passed.
+
+### Seed run (2026-12-03)
+
+Ava created the `patterns-demo` project and ran migrations 0002 to 0005 in its SQL Editor.
+- **First seed attempt:** refused, with nothing changed. The tables weren't visible yet, then the API answered `42501 permission denied`. Newer Supabase projects don't grant new tables to the API roles automatically, so the app's secret key (service_role) couldn't use them. Ava's older project has these grants.
+- **Fix:** new migration `0006_grant_service_role.sql` grants the three tables only to service_role. The browser's publishable key still gets nothing, and RLS stays on with no policies. Ava ran it in the demo project.
+- **Any new Supabase project needs 0002 to 0006.** It's safe to run 0006 on a project that already has the grants.
+
+Result of `scripts/seed_demo.py`: "Seeded patterns-demo: 20 entries and 21 nights, 2026-11-12 to 2026-12-03, plus the placeholder Oura connection. All made up."
+
+Read back through the app's own code:
+- Tonight shows the 14 latest nights, ending 2026-12-03.
+- 19 entries link to a next night with values, and 1 shows "No ring data".
+- 7 entries have a score question and 3 have a follow-up.
+- Nothing mentions the excluded topic.

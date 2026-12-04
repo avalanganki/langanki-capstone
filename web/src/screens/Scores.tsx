@@ -1,5 +1,5 @@
 import { formatShortDate } from '../dates'
-import { FROM_OURA, SAMPLE, showValue, type NightsResponse } from '../nights'
+import { DEMO, FROM_OURA, SAMPLE, showValue, type NightsResponse } from '../nights'
 
 const R = 28
 const CIRCUMFERENCE = 2 * Math.PI * R
@@ -56,7 +56,7 @@ export function Scores({ data }: { data: NightsResponse }) {
         <Plain label="HRV (ms)" value={last.avg_hrv} />
       </div>
       <p className="rings-note">
-        Last night, {formatShortDate(last.date)}. {data.source === 'oura' ? FROM_OURA : SAMPLE}
+        Last night, {formatShortDate(last.date)}. {data.source === 'oura' ? FROM_OURA : data.source === 'demo' ? DEMO : SAMPLE}
       </p>
     </section>
   )
