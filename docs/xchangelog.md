@@ -53,3 +53,8 @@ Completed items moved from `docs/todo.md`.
 - [x] #27 US07 New nightly questions and no alcohol: "How was your energy today?", "Did you have caffeine today? When?", "What did you do in the last hour before bed?"; old entries keep their wording and still work; alcohol removed from seed tags, prompt, synthetic data, and the PRD. Merged 2026-12-03 at Ava's request; checked by Ava afterwards the same day. Real-Claude tag check: 12 of 12 at $0.0036 a night. Main after merge: `pytest` 384 passed, `npm test` 112 passed. Evidence: `docs/features/tags.md`
 
 Combined `main` after both merges: `pytest` 280 passed, `npm test` 75 passed, build and lint clean.
+
+## v0.8.0
+
+- [x] #29 US08 Patterns dashboard: a third tab with the last 14 nights of sleep score, readiness, and HRV, the tags from the evening before each, tag cards comparing nights after a tag with other nights (every number with its night count), a night-by-night table, and the not-medical-advice note; saving on Tonight opens it. Colors checked with the dataviz validator; rendered and looked at at 360px. Merged 2026-12-03 at Ava's request. Main after merge: `pytest` 423 passed, `npm test` 126 passed. Evidence: `docs/features/web.md`, `docs/features/backend.md`
+
