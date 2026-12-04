@@ -7,6 +7,7 @@ Patterns is a nightly check-in for Oura ring users. Each night it asks three sho
 - **No Oura ring?** That's fine. The Streamlit app shows synthetic sample nights, labeled as sample data. The new UI never shows sample data; it asks you to connect Oura instead.
 - **Not medical advice.** It shows possible patterns, never causes, and every pattern lists the number of nights it's based on.
 - **Privacy:** Oura data is never sent to Claude or any AI model. Claude sees only your written answers.
+- **The demo copy (`patterns-demo`) holds only made-up entries and nights,** labeled "Demo data. Not real Oura data." It's filled by `scripts/seed_demo.py` from `.env.demo`, and Oura connect is off there.
 
 There are two front ends. Use the **Streamlit app**; it has the full check-in. The new UI (React + FastAPI) is still being built and is optional.
 

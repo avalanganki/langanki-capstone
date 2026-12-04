@@ -229,6 +229,15 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC5 Real-Claude tag check still matches | `scripts/check_tags.py`, run 2026-12-03 with Ava's OK: 12 of 12, $0.0036 a night |
 | AC6 Both suites pass with nothing real | `pytest` 384 passed, `npm test` 112 passed |
 
+### #28 Demo data
+| AC | Test(s) |
+|---|---|
+| AC1 About 3 weeks of made-up entries and nights ending today, new questions | `test_three_weeks_ending_today_with_one_gap`, `test_dates_follow_the_day_it_runs`, `test_every_entry_passes_the_apps_own_save_checks`, `test_seed_clears_then_writes_and_can_run_again`, plus the real seed run's counts |
+| AC2 Nothing real, nothing about the excluded topic | `test_same_output_for_the_same_date` (built from code, not copied), `test_nothing_mentions_the_excluded_topic`, `test_no_alcohol_anywhere_in_code_tests_or_fixtures` |
+| AC3 Labeled demo data; Oura connect and refresh off | `test_demo_nights_are_labeled_demo`, `test_demo_oura_status_and_actions_are_off`, `Oura settings › demo copy (#28)...` |
+| AC4 Pointed at Ava's project by mistake: refuses, changes nothing | `test_refuses_avas_own_project`, `test_refuses_a_project_with_a_real_oura_connection_and_changes_nothing`, `test_refuses_without_env_demo`, `test_refuses_placeholders`, `test_refuses_when_tables_are_missing` |
+| AC5 Both suites pass with nothing real | `pytest` 407 passed, `npm test` 113 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

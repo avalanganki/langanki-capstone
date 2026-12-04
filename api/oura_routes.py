@@ -17,6 +17,7 @@ from api.storage import database
 WEB_REDIRECT_URI = "http://localhost:5173/oura/callback/"
 
 NOT_SET_UP = "Oura isn't set up on this server."
+DEMO_OFF = "Oura is off in the demo."
 SIGN_IN_FAILED = "Sign-in expired or didn't match. Try Connect again."
 CONNECT_UNREACHABLE = "Couldn't reach Oura. Try Connect again."
 
@@ -37,17 +38,24 @@ def iso(when):
     return when.isoformat() if when else None
 
 
+def refuse_in_demo():
+    if config.is_demo():
+        raise HTTPException(status_code=409, detail=DEMO_OFF)
+
+
 @router.get("/status")
 def status():
-    configured = oura.is_configured(web_settings())
+    demo = config.is_demo()
+    configured = not demo and oura.is_configured(web_settings())
     with database() as client:
         connected = oura.load_connection(client) is not None
         updated = oura.last_fetched(client)
-    return {"configured": configured, "connected": connected, "last_updated": iso(updated)}
+    return {"configured": configured, "connected": connected, "last_updated": iso(updated), "demo": demo}
 
 
 @router.post("/connect")
 def connect():
+    refuse_in_demo()
     settings = web_settings()
     if not oura.is_configured(settings):
         raise HTTPException(status_code=409, detail=NOT_SET_UP)
@@ -56,6 +64,7 @@ def connect():
 
 @router.post("/callback")
 def callback(body: Callback):
+    refuse_in_demo()
     # The code arrives in the body, never a query string, so it can't land in the request log.
     try:
         tokens = oura.finish_sign_in(body.state, body.code, web_settings())
@@ -70,6 +79,7 @@ def callback(body: Callback):
 
 @router.post("/refresh")
 def refresh():
+    refuse_in_demo()
     with database() as client:
         try:
             count = oura.sync_nights(client)
@@ -83,6 +93,7 @@ def refresh():
 
 @router.post("/disconnect", status_code=204)
 def disconnect():
+    refuse_in_demo()
     with database() as client:
         oura.disconnect(client)
     return Response(status_code=204)

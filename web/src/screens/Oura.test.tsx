@@ -114,6 +114,29 @@ describe('Oura settings (#25)', () => {
     })
   })
 
+  describe('demo copy (#28)', () => {
+    const DEMO_STATUS = { configured: false, connected: true, last_updated: '2000-01-03T14:14:00Z', demo: true }
+
+    it('labels the scores as demo data and turns the Oura buttons off, on Tonight and in the menu', async () => {
+      fakeApi({
+        'GET /api/oura/status': { status: 200, body: DEMO_STATUS },
+        'GET /api/nights': { status: 200, body: { ...NIGHTS, source: 'demo' } },
+      })
+      render(<Tabs />)
+      expect(await screen.findByText('Last night, Jan 2. Demo data. Not real Oura data.')).toBeInTheDocument()
+      expect(screen.queryByText(/From your Oura ring/)).not.toBeInTheDocument()
+      expect(await within(ouraBar()).findByText(oura.DEMO_OFF)).toBeInTheDocument()
+      expect(within(ouraBar()).queryByRole('button')).not.toBeInTheDocument()
+      expect(within(ouraBar()).queryByText(oura.NOT_SET_UP)).not.toBeInTheDocument()
+      const dialog = await openMenu()
+      expect(within(dialog).getByText(oura.DEMO_OFF)).toBeInTheDocument()
+      for (const name of ['Refresh Oura data', 'Connect Oura', 'Disconnect']) {
+        expect(within(dialog).queryByRole('button', { name })).not.toBeInTheDocument()
+      }
+      expect(within(dialog).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    })
+  })
+
   describe('menu', () => {
     it('opens from either tab, and closes with Close or Escape, returning focus', async () => {
       fakeApi()

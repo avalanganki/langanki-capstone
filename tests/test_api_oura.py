@@ -63,11 +63,11 @@ def test_every_route_needs_sign_in(method, path, body):
 
 def test_status_not_configured(signed_in, settings):
     settings.return_value = dict(BLANK)
-    assert call(FakeClient(), "get", "/api/oura/status").json() == {"configured": False, "connected": False, "last_updated": None}
+    assert call(FakeClient(), "get", "/api/oura/status").json() == {"configured": False, "connected": False, "last_updated": None, "demo": False}
 
 
 def test_status_not_connected(signed_in):
-    assert call(FakeClient(), "get", "/api/oura/status").json() == {"configured": True, "connected": False, "last_updated": None}
+    assert call(FakeClient(), "get", "/api/oura/status").json() == {"configured": True, "connected": False, "last_updated": None, "demo": False}
 
 
 def test_status_connected_with_last_updated(signed_in):
@@ -79,7 +79,7 @@ def test_status_connected_with_last_updated(signed_in):
         ]
     )
     body = call(client, "get", "/api/oura/status").json()
-    assert body == {"configured": True, "connected": True, "last_updated": "2000-01-03T09:14:00+00:00"}
+    assert body == {"configured": True, "connected": True, "last_updated": "2000-01-03T09:14:00+00:00", "demo": False}
     assert "SECRET" not in str(body)
 
 

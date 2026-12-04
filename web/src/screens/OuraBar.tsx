@@ -1,12 +1,13 @@
-import { CONNECT_PROMPT, NOT_SET_UP, UPDATING, updatedLine, type Oura } from '../oura'
+import { CONNECT_PROMPT, DEMO_OFF, NOT_SET_UP, UPDATING, updatedLine, type Oura } from '../oura'
 
 /** Under Tonight's scores (#25): last updated and Refresh, or Connect, or why Oura is off. */
 export function OuraBar({ oura, hasNights }: { oura: Oura; hasNights: boolean }) {
   const { status } = oura
   return (
     <section className="oura-bar" aria-label="Oura">
-      {status && !status.configured && <p className="small">{NOT_SET_UP}</p>}
-      {status?.configured && !status.connected && (
+      {status?.demo && <p className="small">{DEMO_OFF}</p>}
+      {status && !status.demo && !status.configured && <p className="small">{NOT_SET_UP}</p>}
+      {status?.configured && !status.demo && !status.connected && (
         <>
           <p className="entry-line">{CONNECT_PROMPT}</p>
           <button className="button" type="button" onClick={oura.connect} disabled={oura.busy}>
@@ -14,7 +15,7 @@ export function OuraBar({ oura, hasNights }: { oura: Oura; hasNights: boolean })
           </button>
         </>
       )}
-      {status?.connected && (
+      {status?.connected && !status.demo && (
         <>
           {!hasNights && <p className="entry-line">No nights from Oura yet.</p>}
           <div className="row oura-row">

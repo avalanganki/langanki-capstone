@@ -40,7 +40,7 @@ class FakeClient:
     def table(self, name):
         assert name in self.tables, name
         self._name = name
-        self._query = {"op": None, "eq": None, "order": None, "desc": None, "limit": None}
+        self._query = {"op": None, "eq": None, "neq": None, "order": None, "desc": None, "limit": None}
         return self
 
     def insert(self, row):
@@ -71,6 +71,10 @@ class FakeClient:
         self._query["eq"] = (column, value)
         return self
 
+    def neq(self, column, value):
+        self._query["neq"] = (column, value)
+        return self
+
     def limit(self, n):
         self._query["limit"] = n
         return self
@@ -93,6 +97,9 @@ class FakeClient:
         if q["eq"]:
             column, value = q["eq"]
             rows = [r for r in rows if r[column] == value]
+        if q["neq"]:
+            column, value = q["neq"]
+            rows = [r for r in rows if r.get(column) != value]
         if q["op"] == "delete":
             self.tables[self._name] = [r for r in table if r not in rows]
             return MagicMock(data=rows)

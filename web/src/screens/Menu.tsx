@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CONNECTED, NOT_CONNECTED, NOT_SET_UP, updatedLine, type Oura } from '../oura'
+import { CONNECTED, DEMO_OFF, NOT_CONNECTED, NOT_SET_UP, updatedLine, type Oura } from '../oura'
 import { supabase } from '../supabase'
 
 /** The ☰ menu (#25): Oura refresh, connect or disconnect, and sign out, from either tab. */
@@ -59,7 +59,8 @@ export function Menu({ oura }: { oura: Oura }) {
             <h2 className="menu-title">Settings</h2>
             <section className="menu-section" aria-label="Oura">
               <p className="tags-label">Oura</p>
-              {status && !status.configured && <p className="small">{NOT_SET_UP}</p>}
+              {status?.demo && <p className="small">{DEMO_OFF}</p>}
+              {status && !status.demo && !status.configured && <p className="small">{NOT_SET_UP}</p>}
               {status?.configured && (
                 <>
                   <p className="entry-line">{status.connected ? CONNECTED : NOT_CONNECTED}</p>
