@@ -191,7 +191,9 @@ describe('Patterns (#29)', () => {
     await openPatterns()
     await userEvent.click(screen.getByRole('button', { name: 'Tonight' }))
     await openPatterns()
-    expect(fetchMock.mock.calls.filter(([p]) => p === '/api/patterns')).toHaveLength(2)
+    const calls = fetchMock.mock.calls.map(([p]) => p).filter((p) => p.startsWith('/api/patterns'))
+    expect(calls).toHaveLength(2)
+    expect(calls[0]).toMatch(/^\/api\/patterns\?to=\d{4}-\d{2}-\d{2}$/) // the browser's own date (#30)
   })
 
   it('shows the API error', async () => {

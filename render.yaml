@@ -1,0 +1,47 @@
+# Render Blueprint for Patterns (#30): New -> Blueprint -> this repo. Creates both services.
+# Values marked sync: false are secrets: Render asks for them in its dashboard, and they are
+# never stored in this file or the repo. See docs/deploy.md for where each one comes from.
+services:
+  - type: web
+    name: patterns-journal
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: ALLOWED_USER_ID
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OURA_CLIENT_ID
+        sync: false
+      - key: OURA_CLIENT_SECRET
+        sync: false
+      - key: OURA_WEB_REDIRECT_URI
+        value: https://patterns-journal.onrender.com/oura/callback/
+
+  - type: web
+    name: patterns-demo
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: PATTERNS_DEMO
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: ALLOWED_USER_ID
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

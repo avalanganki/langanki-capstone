@@ -249,6 +249,16 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC6 Not connected: Connect, no sample; demo labeled | `Patterns › not connected...`, `› labels demo data...`, `test_not_connected_is_none_and_never_sample`, `test_demo_source` |
 | AC7 Both suites pass with nothing real | `pytest` 423 passed, `npm test` 126 passed |
 
+### #30 Deploy
+| AC | Test(s) |
+|---|---|
+| AC1 The live journal app works on a phone | Ava's check on https://patterns-journal.onrender.com; locally `test_app_paths_get_index_html`, `test_real_files_are_served`, `test_api_is_never_shadowed`, the local image check in `docs/deploy.md` |
+| AC2 Connect Oura comes back to the live app | `test_app_paths_get_index_html` (`/oura/callback/` loads the app), `render.yaml`'s live return address (`test_render_yaml_lists_every_variable_and_no_secret_values`), plus Ava's live check |
+| AC3 Graders see only made-up data, labeled | #28's demo tests, `PATTERNS_DEMO` in `render.yaml`, plus Ava's live check |
+| AC4 No secret key in the page or /env.js | `test_env_js_gives_only_the_url_and_publishable_key`, `test_a_secret_key_in_the_publishable_slot_is_never_sent` (2), `test_files_outside_dist_are_never_served`, `test_dockerfile_and_dockerignore`, `supabase settings (#30)` (3 Vitest), the local image check |
+| AC5 Logs hold errors only | `test_dockerfile_and_dockerignore` (`--no-access-log`), the local image check (no request lines) |
+| AC6 Suites pass and the image builds and answers | `pytest` 441 passed, `npm test` 129 passed, `docker build` and the local run in `docs/deploy.md`; `test_requirements_are_pinned`, `test_window_ends_on_the_browsers_date`, `test_a_date_far_ahead_is_refused` |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:
