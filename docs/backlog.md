@@ -187,16 +187,6 @@ Found building #24 (2026-12-03). Past entries' edit form uses a new `web/src/scr
 ### Check #22 score questions in a real check-in
 Left open when #22 was merged at Ava's request (2026-12-03). Do one real check-in on a morning whose readiness or sleep was under 70 or 85+. Check that the lead-in and extra question show, that a mid-range date shows only the usual 3, and that changing the date keeps the answers. Then approve or change the four wordings in `questions.py`. No screenshots of real data. Labels: v0.7.0, US07.
 
-### Check #25 Oura settings with the real ring
-Left open when #25 was merged at Ava's request (2026-12-03). First add `http://localhost:5173/oura/callback/` to the Oura app at developer.ouraring.com, then restart the API. Then, on http://localhost:5173:
-- Refresh from Tonight and see the scores and last-updated time change
-- open the menu from both tabs
-- Disconnect (Cancel first), and see the Connect prompt with no sample data
-- Connect, sign in, and come back to "Connected to Oura." with a clean address bar
-- cancel a Connect at Oura and see the "cancelled" message
-
-No screenshots of real data. Labels: v0.6.0, US06.
-
 ### Suggest tags respects tags already added
 Found by Ava in the #23 check-in (2026-12-03). She typed "less caffeine", and Suggest tags then added "caffeine". Claude sees the known tags but not the tags already on tonight's entry, and the merge only skips exact matches. Fix: send the entry's current tags with the request, add a prompt rule not to suggest a tag that means the same as one already added, and drop a suggestion in code when it is contained in, or contains, an added tag. Labels: v0.4.0, US04, bug. See `docs/todo.md`.
 
