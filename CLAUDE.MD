@@ -46,9 +46,9 @@ Deployed on Render (issue #30, `docs/deploy.md`): one Docker image runs as two s
 
 | Folder | Install (once) | Start | Test | Port |
 |---|---|---|---|---|
-| `/` (app root) | `pip install -r requirements.txt` | `streamlit run app.py` | `pytest` | 8501 |
-| `/` (API) | `pip install -r requirements.txt` | `uvicorn api.main:app --reload --port 8000` | `pytest` | 8000 |
-| `web/` | `npm install` | `npm run dev` | `npm test` | 5173 |
+| `/` (API + built web app, as graded) | `pip install -r requirements.txt` and `cd web && npm install && npm run build` | `uvicorn api.main:app --port 8000` | `pytest` | 8000 |
+| `web/` (live reload) | `npm install` | `npm run dev` (with the API on 8000) | `npm test` | 5173 |
+| `/` (older Streamlit, until retired) | `pip install -r requirements.txt` | `streamlit run app.py` | `pytest` | 8501 |
 
 Gotchas on this machine:
 - The Oura redirect URI must match the registered one exactly, including the trailing slash: `http://localhost:5173/oura/callback/` (new UI), `https://patterns-journal.onrender.com/oura/callback/` (live), and `http://localhost:8501/callback/` (Streamlit, until retired).
