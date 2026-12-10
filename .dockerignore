@@ -1,6 +1,8 @@
 # Never in the image: secrets, local environments, build output, and personal files.
 .env
 .env.*
+**/.env
+**/.env.*
 .venv
 **/node_modules
 web/dist

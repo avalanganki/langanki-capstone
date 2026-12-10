@@ -402,3 +402,9 @@ Demo data (seeded 2026-12-10, 19 testable nights): stress reads "unlikely to be 
 
 `pytest`: 460 passed (15 new).
 
+## `.env` files stay out of the Docker image in every folder (issue #36)
+
+Fixed 2026-12-10 before submitting. `.dockerignore` had only root-level `.env` and `.env.*` rules, so a local `docker build` copied `web/.env.local` (the Supabase URL and publishable key, no secret) into the build. Added `**/.env` and `**/.env.*`. Render builds from Git, where that file doesn't exist, so the live sites were never affected.
+
+Checked with a throwaway build that lists the copied files: the old `.dockerignore` copied `web/.env.example` and `web/.env.local`; the new one copies neither. `test_dockerfile_and_dockerignore` requires the new lines and failed without them. `pytest` 460 passed, `npm test` 143 passed.
+
