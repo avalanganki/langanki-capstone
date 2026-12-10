@@ -259,6 +259,16 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC5 Logs hold errors only | `test_dockerfile_and_dockerignore` (`--no-access-log`), the local image check (no request lines) |
 | AC6 Suites pass and the image builds and answers | `pytest` 441 passed, `npm test` 129 passed, `docker build` and the local run in `docs/deploy.md`; `test_requirements_are_pinned`, `test_window_ends_on_the_browsers_date`, `test_a_date_far_ahead_is_refused` |
 
+### #31 README "How to run it"
+| AC | Test(s) |
+|---|---|
+| AC1 A fresh clone runs from the README alone and signs in with the demo login | Claude's fresh clone in a new folder on 2026-12-10 (install, `npm run build`, `.env` from `.env.example`, `uvicorn` alone): health ok, page 200, `/api/me` 401, `/env.js` with no secret, clean log. Sign-in: Ava created a grader login in the patterns-demo project and signed in with it on 2026-12-10 after setting its user ID as `ALLOWED_USER_ID` (on Render, and in the clone's `.env`). |
+| AC2 The seed command gives 14 demo nights ending today | `test_seeds_from_a_demo_env_without_env_demo`, `test_env_demo_still_wins_over_a_demo_env`, plus the fresh-clone run: "20 entries and 21 nights, 2026-11-19 to 2026-12-10" |
+| AC3 `.env.example` lists every setting, no values | `test_env_example_lists_every_setting_with_no_values` (fails if a name the code reads is missing, or a value is filled in) |
+| AC4 Ava's own `.env` is never seeded | `test_refuses_avas_env_without_patterns_demo`, plus the existing `test_refuses_avas_own_project` and the real-Oura-connection refusal |
+| AC5 README has the seven parts and the Try it line | Read against the guidelines' template |
+| AC6 Suites pass | `pytest` 445 passed (4 new), `npm test` 129 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:
