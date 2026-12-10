@@ -6,7 +6,7 @@ Items moved from `docs/backlog.md` that we are working on now.
 
 New items go first: the README is graded, and the stale-tag bug was found in testing. The items from Dec 3 follow.
 
-- [ ] Tags go stale when answers are edited: re-suggest replaces Claude's earlier tags, keeps typed ones (v0.4.0, US04).
+- [ ] #32 Tags go stale when answers are edited: re-suggest replaces Claude's earlier tags, keeps typed ones (v0.4.0, US04).
 - [ ] Tag statistics: Welch's t-test with guard rails and Holm adjustment (v0.8.0, US08).
 - [ ] Tag comparison visuals: chart C with tap-through to A (v0.8.0, US08).
 
