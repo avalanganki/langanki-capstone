@@ -471,5 +471,5 @@ Proof: letting unclear results into "What stands out" fails 2 tests; restored. `
 
 ### Check (AC1 to AC5)
 
-To do by Ava with the demo data, no screenshots of real data: the clear findings come first with a dot chart and "about 1 time in N"; the overview chart switches score; unclear and untested tags are only in the two short lines; "How this is worked out" opens and reads plainly.
+Done by Ava on https://patterns-demo.onrender.com with the synthetic demo data, 2026-12-10 ("that's great"): the clear findings come first with a dot chart and "about 1 time in N"; the overview chart switches score; unclear and untested tags are only in the two short lines; "How this is worked out" opens and reads plainly.
 

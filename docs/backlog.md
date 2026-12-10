@@ -144,6 +144,7 @@ Found while updating the PRD for the Render deploy (#30), 2026-12-10. `.dockerig
 Found while helping Ava sign in for the #32 check, 2026-12-10: her project's auth settings report `disable_signup: false`, though the #18 setup turned "Allow new users to sign up" off. Nobody else can use Patterns (the API allows only `ALLOWED_USER_ID`, and the web app signs in with `shouldCreateUser: false`), but anyone could create an account in the project. Turn it off again in Supabase → Authentication → Sign In / Providers, and check the demo project too. Labels: v0.6.0, US06.
 
 ### Check #33 tag statistics on the live demo
+**Done 2026-12-10:** Ava checked on the live demo; the result lines it describes were replaced by #34's pictures and plain words, which she checked and approved there.
 Merged 2026-12-10 at Ava's request before her check: her own account has too few tagged nights to show results. On https://patterns-demo.onrender.com, open Patterns and check that each tag card has a result line per score with p and both counts, a tag with few nights says "too few nights to test" with no p, and the caption names the nights and dates back past 14 days. Record it in `docs/features/frontend.md`. Labels: v0.8.0, US08.
 
 ### Question generation: don't ask about screen use
