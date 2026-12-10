@@ -6,7 +6,6 @@ Items moved from `docs/backlog.md` that we are working on now.
 
 New items go first: the README is graded, and the stale-tag bug was found in testing. The items from Dec 3 follow.
 
-- [ ] #33 Tag statistics: Welch's t-test with guard rails and Holm adjustment (v0.8.0, US08).
 - [ ] Tag comparison visuals: chart C with tap-through to A (v0.8.0, US08).
 
 ## Order (Ava, 2026-12-03, after checking #23)

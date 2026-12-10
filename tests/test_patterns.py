@@ -116,6 +116,130 @@ def test_module_never_talks_about_causes_or_calls_claude():
     assert "caus" not in code.lower() and "anthropic" not in source and "tagger" not in source
 
 
+# --- tag_tests (#33): Welch's t-test, Holm-adjusted ---
+
+# Reference values from scipy.stats.ttest_ind(a, b, equal_var=False), SciPy 1.13.1, computed outside the app.
+SCIPY = {
+    "caffeine": ([66, 71, 62, 74, 68, 70], [80, 76, 84, 73, 79, 82, 77, 86], -4.861898393608032, 0.0004882716665321435),
+    "close": ([78, 80, 75, 82, 79], [77, 81, 76, 80, 78, 79], 0.21631865576479573, 0.8347771026217329),
+    "unequal": ([50, 90, 60, 85, 55, 95, 70], [74, 75, 76, 75, 74], -0.3900882940227972, 0.7098646679052366),
+    "small_t": ([1.0, 2.0], [1.5, 2.5, 1.0], -0.2500000000000001, 0.8222060653147669),
+    "hrv": ([41.5, 38.25, 45.0, 40.0, 44.75], [47.0, 52.5, 44.0, 49.25, 50.0, 46.5], -3.507525194672473, 0.007016478872064258),
+    "huge_t": ([10, 10.1, 9.9, 10.05, 9.95], [20, 20.1, 19.9, 20.05, 19.95], -199.99999999999858, 4.371851443214161e-16),
+}
+
+
+@pytest.mark.parametrize("name", SCIPY)
+def test_welch_matches_scipy(name):
+    a, b, t, p = SCIPY[name]
+    got_t, _df, got_p = patterns.welch(a, b)
+    assert got_t == pytest.approx(t, rel=1e-9)
+    assert got_p == pytest.approx(p, rel=1e-6, abs=1e-15)
+
+
+def test_welch_needs_two_values_a_side_and_some_spread():
+    assert patterns.welch([70], [80, 81]) is None
+    assert patterns.welch([70, 70], [70, 70, 70]) is None
+    assert patterns.welch([70, 70], [80, 81])[2] < 1  # one side flat is still a test
+
+
+def test_holm_worked_example():
+    # Sorted 0.01, 0.03, 0.04 times 3, 2, 1 gives 0.03, 0.06, 0.04; step-down keeps it rising: 0.03, 0.06, 0.06.
+    assert patterns.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+    assert patterns.holm([0.5, 0.9]) == pytest.approx([1.0, 1.0])  # never above 1
+    assert patterns.holm([]) == []
+
+
+CAFFEINE = [66, 71, 62, 74, 68, 70]
+OTHER = [80, 76, 84, 73, 79, 82, 77, 86]
+
+
+def history(start=40):
+    """Synthetic: 6 nights after "late caffeine" and 8 after other entries, spread over 40 days (past the 14-day window)."""
+    entries_, nights_ = [], []
+    days = list(range(start, start - 28, -2))  # every other day, oldest first
+    for d, v in zip(days[:6], CAFFEINE):
+        entries_.append(entry(d + 1, "late caffeine", "reading"))
+        nights_.append(night(d, sleep=v, readiness=v + 4, hrv=None))
+    for d, v in zip(days[6:], OTHER):
+        entries_.append(entry(d + 1, "reading"))
+        nights_.append(night(d, sleep=v, readiness=v + 4, hrv=50))
+    return entries_, nights_
+
+
+def test_tag_tests_use_every_stored_night_and_report_the_span():
+    entries_, nights_ = history()
+    out = patterns.tag_tests(entries_, nights_, TODAY)
+    assert out["nights"] == 14 and out["from"] == day(40) and out["to"] == TODAY.isoformat()
+    assert day(40) < day(13)  # older than the 14-day window, still counted
+
+
+def test_tag_tests_result_counts_and_holm():
+    entries_, nights_ = history()
+    out = patterns.tag_tests(entries_, nights_, TODAY)
+    caffeine = next(t for t in out["tags"] if t["tag"] == "late caffeine")["tests"]
+    sleep = caffeine["sleep_score"]
+    assert sleep["with"] == {"avg": 68.5, "nights": 6} and sleep["without"] == {"avg": 79.6, "nights": 8}
+    # Only "late caffeine" is testable for sleep ("reading" is on every night, so it has no other nights): Holm times 1.
+    assert sleep["p"] == round(SCIPY["caffeine"][3], 4) and sleep["result"] == "unlikely_chance"
+    assert caffeine["readiness"]["result"] == "unlikely_chance"
+    # HRV is missing on every caffeine night: skipped, never 0, so too few to test.
+    assert caffeine["avg_hrv"] == {"with": {"avg": None, "nights": 0}, "without": {"avg": 50.0, "nights": 8}, "p": None, "result": "too_few"}
+    reading = next(t for t in out["tags"] if t["tag"] == "reading")["tests"]["sleep_score"]
+    assert reading["result"] == "too_few" and reading["without"]["nights"] == 0
+
+
+def test_five_and_five_rule():
+    entries_, nights_ = history()
+    entries_, nights_ = entries_[1:], nights_[1:]  # 5 caffeine nights: still tested
+    tested = patterns.tag_tests(entries_, nights_, TODAY)["tags"][1]["tests"]["sleep_score"]
+    assert tested["with"]["nights"] == 5 and tested["result"] != "too_few"
+    entries_, nights_ = entries_[1:], nights_[1:]  # 4: too few
+    four = next(t for t in patterns.tag_tests(entries_, nights_, TODAY)["tags"] if t["tag"] == "late caffeine")
+    assert four["tests"]["sleep_score"]["result"] == "too_few" and four["tests"]["sleep_score"]["p"] is None
+
+
+def test_two_testable_tags_are_holm_adjusted_together():
+    # AC3: "tea" and "walk" each have 6 nights with and 6 without, so both are tested for sleep score.
+    days = list(range(40, 16, -2))  # 12 nights
+    tea = {0, 1, 2, 3, 4, 5}
+    walk = {0, 2, 4, 6, 8, 10}
+    sleep = [81, 61, 71, 61, 73, 61, 83, 78, 83, 71, 80, 76]  # synthetic: each tag alone looks like p < 0.05
+    entries_ = [entry(d + 1, *(["tea"] if i in tea else []) + (["walk"] if i in walk else []) + ["x"]) for i, d in enumerate(days)]
+    nights_ = [night(d, sleep=v) for d, v in zip(days, sleep)]
+    out = {t["tag"]: t["tests"]["sleep_score"] for t in patterns.tag_tests(entries_, nights_, TODAY)["tags"]}
+    raw = [
+        patterns.welch([sleep[i] for i in range(12) if i in tea], [sleep[i] for i in range(12) if i not in tea])[2],
+        patterns.welch([sleep[i] for i in range(12) if i in walk], [sleep[i] for i in range(12) if i not in walk])[2],
+    ]
+    adjusted = patterns.holm(raw)
+    assert [out["tea"]["p"], out["walk"]["p"]] == [round(adjusted[0], 4), round(adjusted[1], 4)]
+    # Alone, both would read "unlikely to be chance" (p about 0.028 and 0.026); tested together, Holm lifts both to 0.0512.
+    assert all(p < 0.05 for p in raw) and out["tea"]["p"] == out["walk"]["p"] == 0.0512
+    assert out["tea"]["result"] == out["walk"]["result"] == "could_be_chance"
+    assert out["x"]["result"] == "too_few"  # on every night: no other nights
+
+
+def test_close_scores_read_could_be_chance():
+    entries_ = [entry(d + 1, "tea" if i < 5 else "x") for i, d in enumerate(range(30, 8, -2))]
+    nights_ = [night(d, sleep=v) for d, v in zip(range(30, 8, -2), SCIPY["close"][0] + SCIPY["close"][1])]
+    tea = next(t for t in patterns.tag_tests(entries_, nights_, TODAY)["tags"] if t["tag"] == "tea")["tests"]["sleep_score"]
+    assert tea["result"] == "could_be_chance" and tea["p"] > 0.05
+
+
+def test_no_entry_and_no_ring_nights_are_left_out_and_future_nights_too():
+    entries_, nights_ = history()
+    nights_ = nights_ + [night(5, sleep=99), night(3)]  # no entry the evening before; no ring data
+    entries_ = entries_ + [entry(4, "late caffeine")]
+    later = {"night_date": (TODAY + datetime.timedelta(days=1)).isoformat(), "sleep_score": 1, "readiness": 1, "avg_hrv": 1}
+    out = patterns.tag_tests(entries_ + [entry(0, "late caffeine")], nights_ + [later], TODAY)
+    assert out["nights"] == 14
+
+
+def test_no_nights_at_all():
+    assert patterns.tag_tests([], [], TODAY) == {"from": None, "to": TODAY.isoformat(), "nights": 0, "tags": []}
+
+
 # --- GET /api/patterns ---
 
 
@@ -152,6 +276,9 @@ def test_connected_returns_the_summary(signed_in):
     body = get(client).json()
     assert body["source"] == "oura" and body["to"] == today.isoformat() and len(body["nights"]) == 14
     assert body["nights"][-1] == {"date": today.isoformat(), "sleep_score": 81, "readiness": 77, "avg_hrv": MARKER, "tags": ["stress"]}
+    # #33: the test results ride along, over every stored night (here one: too few to test).
+    assert body["tests"]["nights"] == 1 and body["tests"]["tags"][0]["tag"] == "stress"
+    assert body["tests"]["tags"][0]["tests"]["sleep_score"]["result"] == "too_few"
 
 
 def test_demo_source(signed_in):

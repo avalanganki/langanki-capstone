@@ -379,3 +379,26 @@ Proof:
 - That was reverted.
 
 `pytest -q`: 423 passed.
+
+## Tag statistics (issue #33)
+
+Built on 2026-12-10 on `dev/33-tag-stats`. Decided by Ava: Welch's t-test with guard rails.
+
+What it does (`patterns.py`, `GET /api/patterns` adds `tests`):
+- `tag_tests(entries, stored_nights, to)`: for each tag and each score, nights after the tag vs other nights (after an entry without the tag), over **every** stored night up to `to`, not only the 14-day window. Nights with no entry the evening before, no ring data, or after `to` are left out; missing values are skipped, never 0.
+- A score is tested only with 5 or more nights on each side. Otherwise `result` is `too_few` and `p` is `None`.
+- Welch's t-test gives a two-sided p. p is Holm-adjusted across the tags tested for that score. Under 0.05: `unlikely_chance`; otherwise `could_be_chance`.
+
+Decided while building:
+- **Plain Python, no SciPy.** The p-value uses the regularized incomplete beta function (continued fraction, `math.lgamma`). It matches `scipy.stats.ttest_ind(equal_var=False)` (SciPy 1.13.1, run in a scratch folder outside the app) to within 1e-6 relative on 6 cases, from 2-value groups to t = -200. SciPy would have added a large install for the grader.
+- With no spread on either side there's nothing to test; if both sides are flat at all, the result is "could be chance" (p = 1), never a division by zero.
+- A tag on every night has no "other nights", so it's too few to test.
+
+Tests (`tests/test_patterns.py`, synthetic): `test_welch_matches_scipy` (6), `test_welch_needs_two_values_a_side_and_some_spread`, `test_holm_worked_example`, `test_tag_tests_use_every_stored_night_and_report_the_span`, `test_tag_tests_result_counts_and_holm`, `test_five_and_five_rule`, `test_two_testable_tags_are_holm_adjusted_together` (each tag alone p about 0.028 and 0.026; together 0.0512, so "could be chance"), `test_close_scores_read_could_be_chance`, `test_no_entry_and_no_ring_nights_are_left_out_and_future_nights_too`, `test_no_nights_at_all`, and the route test now checks `tests`.
+
+Proof: dropping the 5-and-5 rule fails 1 test; dropping Holm fails 1 (the two-tag test, added after the first proof showed no test covered it). Both restored.
+
+Demo data (seeded 2026-12-10, 19 testable nights): stress reads "unlikely to be chance alone" for readiness and HRV, late screens for HRV; most others "could be chance"; tags under 5 nights, and caffeine (18 with, 1 without), "too few nights to test".
+
+`pytest`: 460 passed (15 new).
+

@@ -45,6 +45,33 @@ const PATTERNS = {
   too_few: [{ tag: 'nap', nights: 0, other_nights: 13 }],
 }
 
+// #33: what the API adds, over every stored night (synthetic).
+const test = (w: Avg, wo: Avg, p: number | null, result: string) => ({ with: w, without: wo, p, result })
+type Avg = ReturnType<typeof avg>
+const TESTS = {
+  from: '1999-12-01',
+  to: '2000-01-14',
+  nights: 30,
+  tags: [
+    {
+      tag: 'late caffeine',
+      tests: {
+        sleep_score: test(avg(68.5, 6), avg(79.6, 8), 0.0005, 'unlikely_chance'),
+        readiness: test(avg(72, 6), avg(78.3, 8), 0.21, 'could_be_chance'),
+        avg_hrv: test(avg(41, 3), avg(47, 8), null, 'too_few'),
+      },
+    },
+    {
+      tag: 'reading',
+      tests: {
+        sleep_score: test(avg(80, 8), avg(68, 5), 0.0213, 'unlikely_chance'),
+        readiness: test(avg(78, 8), avg(70, 5), 0.06, 'could_be_chance'),
+        avg_hrv: test(avg(50, 8), avg(41.3, 5), 0.5, 'could_be_chance'),
+      },
+    },
+  ],
+}
+
 function api(body: object = PATTERNS, overrides = {}) {
   return fakeApi({ 'GET /api/patterns': { status: 200, body }, ...overrides })
 }
@@ -135,6 +162,47 @@ describe('Patterns (#29)', () => {
     expect(within(card).getByText('HRV 41.3 ms (5 nights). Other nights: 50 ms (8 nights).')).toBeInTheDocument()
     expect(screen.getByText('Not enough nights yet to compare: nap (0 with, 13 without).')).toBeInTheDocument()
     expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['reading', 'late caffeine'])
+  })
+
+  describe('#33 tag statistics', () => {
+    it('adds a result line per score with p and both night counts, and too few with no p (AC1, AC2)', async () => {
+      api({ ...PATTERNS, tests: TESTS })
+      render(<Tabs />)
+      await openPatterns()
+      const card = screen.getByRole('article', { name: 'late caffeine' })
+      expect(within(card).getByText('Sleep score: unlikely to be chance alone (p < 0.001, 6 vs 8 nights).')).toBeInTheDocument()
+      expect(within(card).getByText('Readiness: could be chance (p = 0.21, 6 vs 8 nights).')).toBeInTheDocument()
+      expect(within(card).getByText('HRV: too few nights to test (3 vs 8 nights).')).toBeInTheDocument()
+      const reading = screen.getByRole('article', { name: 'reading' })
+      expect(within(reading).getByText('Sleep score: unlikely to be chance alone (p = 0.02, 8 vs 5 nights).')).toBeInTheDocument()
+    })
+
+    it('says what the tests ran on: every stored night and the span (AC4)', async () => {
+      api({ ...PATTERNS, tests: TESTS })
+      render(<Tabs />)
+      await openPatterns()
+      expect(
+        screen.getByText(
+          "Tested on all 30 nights with an entry the evening before, Dec 1 to Jan 14 (Welch's t-test, adjusted for several tags).",
+        ),
+      ).toBeInTheDocument()
+    })
+
+    it('never says significant, proves, or causes, and keeps the note (AC5)', async () => {
+      api({ ...PATTERNS, tests: TESTS })
+      render(<Tabs />)
+      await openPatterns()
+      const main = screen.getByRole('region', { name: 'Tags' }).closest('main')!
+      expect(main.textContent!.replace(NOTE, '')).not.toMatch(/caus|signific|prove/i)
+      expect(within(main).getByText(NOTE)).toBeInTheDocument()
+    })
+
+    it('without test results (an older API), the cards show as before', async () => {
+      api()
+      render(<Tabs />)
+      await openPatterns()
+      expect(screen.queryByText(/to be chance|too few nights to test|Tested on all/)).not.toBeInTheDocument()
+    })
   })
 
   it('never says a habit causes a score, and says what the numbers are', async () => {

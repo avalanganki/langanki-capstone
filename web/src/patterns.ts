@@ -1,5 +1,6 @@
 // The Patterns dashboard (issue #29), as returned by GET /api/patterns. Shown to Ava only;
 // never sent to Claude. App code computed every number; this file only words them.
+import { formatShortDate } from './dates'
 import { showValue } from './nights'
 
 export type Avg = { avg: number | null; nights: number }
@@ -29,7 +30,12 @@ export type PatternsResponse =
       averages: Record<Metric, Avg>
       tags: TagCard[]
       too_few: { tag: string; nights: number; other_nights: number }[]
+      tests?: Tests // #33
     }
+
+// #33: Welch's t-test per tag and score over every stored night, Holm-adjusted. Computed by the API.
+export type TagTest = { with: Avg; without: Avg; p: number | null; result: 'unlikely_chance' | 'could_be_chance' | 'too_few' }
+export type Tests = { from: string | null; to: string; nights: number; tags: { tag: string; tests: Record<Metric, TagTest> }[] }
 
 export const METRICS: { key: Metric; label: string; unit: string }[] = [
   { key: 'sleep_score', label: 'Sleep score', unit: '' },
@@ -70,3 +76,32 @@ export function tooFewLine(items: { tag: string; nights: number; other_nights: n
   const parts = items.map((t) => `${t.tag} (${t.nights} with, ${t.other_nights} without)`)
   return `Not enough nights yet to compare: ${parts.join(', ')}.`
 }
+
+/** "p < 0.001" or "p = 0.02". */
+export function pText(p: number): string {
+  return p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(2)}`
+}
+
+/** #33: one fixed-template result line. Never "significant", "proves", or "causes". */
+export function testLine(label: string, t: TagTest): string {
+  const counts = `${t.with.nights} vs ${nightsLabel(t.without.nights)}`
+  if (t.result === 'too_few' || t.p === null) return `${label}: too few nights to test (${counts}).`
+  const verdict = t.result === 'unlikely_chance' ? 'unlikely to be chance alone' : 'could be chance'
+  return `${label}: ${verdict} (${pText(t.p)}, ${counts}).`
+}
+
+/** #33: the result lines for one tag, in METRICS order, or none if the tag wasn't tested. */
+export function testLines(tests: Tests | undefined, tag: string): string[] {
+  const found = tests?.tags.find((t) => t.tag === tag)
+  return found ? METRICS.map(({ key, label }) => testLine(label, found.tests[key])) : []
+}
+
+/** #33: what the tests were run on. */
+export function testsCaption(tests: Tests | undefined): string {
+  if (!tests || tests.nights === 0 || !tests.from) return ''
+  return (
+    `Tested on all ${nightsLabel(tests.nights)} with an entry the evening before, ` +
+    `${formatShortDate(tests.from)} to ${formatShortDate(tests.to)} (Welch's t-test, adjusted for several tags).`
+  )
+}
+
