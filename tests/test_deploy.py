@@ -106,6 +106,9 @@ def test_dockerfile_and_dockerignore():
     ignored = (ROOT / ".dockerignore").read_text().split()
     for entry in (".env", ".env.*", ".venv", ".git", "**/node_modules"):
         assert entry in ignored
+    # #36: .env files in any folder (web/.env.local) stay out of the image, not just the root's.
+    for entry in ("**/.env", "**/.env.*"):
+        assert entry in ignored
 
 
 def test_requirements_are_pinned():
