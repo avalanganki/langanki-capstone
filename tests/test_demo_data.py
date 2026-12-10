@@ -125,6 +125,28 @@ def test_refuses_avas_own_project(tmp_path):
         seed_demo.demo_settings(tmp_path)
 
 
+def test_seeds_from_a_demo_env_without_env_demo(tmp_path):
+    # #31 AC2: a grader's .env pointed at the demo project.
+    write_env(tmp_path, main="SUPABASE_URL=https://demo.supabase.co\nSUPABASE_KEY=sb_secret_demo\nPATTERNS_DEMO=true\n")
+    assert seed_demo.demo_settings(tmp_path) == ("https://demo.supabase.co", "sb_secret_demo")
+
+
+def test_refuses_avas_env_without_patterns_demo(tmp_path):
+    # #31 AC4: Ava's own .env has no PATTERNS_DEMO, so it is never seeded.
+    write_env(tmp_path, main="SUPABASE_URL=https://mine.supabase.co\nSUPABASE_KEY=sb_secret_main\n")
+    with pytest.raises(seed_demo.SeedRefused, match="needs SUPABASE_URL"):
+        seed_demo.demo_settings(tmp_path)
+
+
+def test_env_demo_still_wins_over_a_demo_env(tmp_path):
+    write_env(
+        tmp_path,
+        demo="SUPABASE_URL=https://demo.supabase.co\nSUPABASE_KEY=sb_secret_demo\n",
+        main="SUPABASE_URL=https://other.supabase.co\nSUPABASE_KEY=sb_secret_other\nPATTERNS_DEMO=true\n",
+    )
+    assert seed_demo.demo_settings(tmp_path) == ("https://demo.supabase.co", "sb_secret_demo")
+
+
 def test_accepts_a_separate_project(tmp_path):
     write_env(tmp_path, demo="SUPABASE_URL=https://demo.supabase.co\nSUPABASE_KEY=sb_secret_demo\n", main="SUPABASE_URL=https://mine.supabase.co\n")
     assert seed_demo.demo_settings(tmp_path) == ("https://demo.supabase.co", "sb_secret_demo")

@@ -111,3 +111,15 @@ def test_dockerfile_and_dockerignore():
 def test_requirements_are_pinned():
     lines = [line for line in (ROOT / "requirements.txt").read_text().splitlines() if line and not line.startswith("#")]
     assert lines and all(re.fullmatch(r"[A-Za-z0-9_.-]+==[0-9][^ ]*", line) for line in lines)
+
+
+def test_env_example_lists_every_setting_with_no_values():
+    # #31 AC3: the grader copies .env.example; it must name every setting the app reads and hold no values.
+    lines = [l for l in (ROOT / ".env.example").read_text().splitlines() if l and not l.startswith("#")]
+    listed = {l.split("=", 1)[0]: l.split("=", 1)[1] for l in lines}
+    assert all(value == "" for value in listed.values()), "no values in .env.example"
+    read = set()
+    for path in list(ROOT.glob("*.py")) + list((ROOT / "api").glob("*.py")) + list((ROOT / "scripts").glob("*.py")):
+        read |= set(re.findall(r'(?:config\.)?get\("([A-Z][A-Z0-9_]+)"', path.read_text()))
+    assert read <= set(listed), sorted(read - set(listed))
+    assert "PATTERNS_DEMO" in listed

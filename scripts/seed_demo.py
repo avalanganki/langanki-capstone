@@ -1,9 +1,11 @@
 """Fill the patterns-demo Supabase project with made-up data (issue #28).
 
 Run by hand only: .venv/bin/python scripts/seed_demo.py
-Reads only .env.demo (gitignored). It clears and rewrites the DEMO project's entries,
-nights, and Oura connection. It refuses to touch any project that could be Ava's:
-  - .env.demo missing, or its SUPABASE_URL is the same as .env's
+Reads .env.demo (gitignored). Without .env.demo it reads .env, but only when .env says
+PATTERNS_DEMO=true (a grader's copy pointed at the demo project, #31). It clears and rewrites
+the DEMO project's entries, nights, and Oura connection, ending today. It refuses to touch any
+project that could be Ava's:
+  - neither file is set up that way, or .env.demo's SUPABASE_URL is the same as .env's
   - the app's tables are missing (prints how to set them up)
   - the project holds an Oura connection that isn't the demo placeholder
 Prints counts only, never the data.
@@ -29,13 +31,22 @@ class SeedRefused(Exception):
     """Why the seed won't run. Safe to print: never holds keys or data."""
 
 
+def is_demo_env(values):
+    return (values.get("PATTERNS_DEMO") or "").strip().lower() in ("1", "true", "yes")
+
+
 def demo_settings(root=ROOT):
-    """(demo URL, demo key) from .env.demo, refusing if it's missing or is Ava's own project."""
-    demo = dotenv_values(root / ".env.demo") if (root / ".env.demo").exists() else {}
+    """(demo URL, demo key) from .env.demo, or from .env if it says PATTERNS_DEMO=true. Never Ava's project."""
+    has_demo_file = (root / ".env.demo").exists()
+    demo = dotenv_values(root / ".env.demo") if has_demo_file else {}
     main = dotenv_values(root / ".env") if (root / ".env").exists() else {}
+    if not has_demo_file and is_demo_env(main):
+        demo, main = main, {}  # a grader's .env pointed at the demo project (#31)
     url, key = (demo.get("SUPABASE_URL") or "").strip(), (demo.get("SUPABASE_KEY") or "").strip()
     if not url or not key or url.startswith("YOUR_") or key.startswith("YOUR_"):
-        raise SeedRefused(".env.demo needs SUPABASE_URL and SUPABASE_KEY for the patterns-demo project.")
+        raise SeedRefused(
+            ".env needs SUPABASE_URL and SUPABASE_KEY for the patterns-demo project and PATTERNS_DEMO=true (or use .env.demo)."
+        )
     if url.rstrip("/") == (main.get("SUPABASE_URL") or "").strip().rstrip("/"):
         raise SeedRefused(".env.demo points at the same project as .env (Ava's). Nothing was changed.")
     return url, key
