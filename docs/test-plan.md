@@ -262,7 +262,7 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 ### #31 README "How to run it"
 | AC | Test(s) |
 |---|---|
-| AC1 A fresh clone runs from the README alone and signs in with the demo login | Claude's fresh clone in a new folder on 2026-12-10 (install, `npm run build`, `.env` from `.env.example`, `uvicorn` alone): health ok, page 200, `/api/me` 401, `/env.js` with no secret, clean log. The sign-in itself is Ava's check (the publishable key and demo user ID live only in Render). |
+| AC1 A fresh clone runs from the README alone and signs in with the demo login | Claude's fresh clone in a new folder on 2026-12-10 (install, `npm run build`, `.env` from `.env.example`, `uvicorn` alone): health ok, page 200, `/api/me` 401, `/env.js` with no secret, clean log. Sign-in: Ava created a grader login in the patterns-demo project and signed in with it on 2026-12-10 after setting its user ID as `ALLOWED_USER_ID` (on Render, and in the clone's `.env`). |
 | AC2 The seed command gives 14 demo nights ending today | `test_seeds_from_a_demo_env_without_env_demo`, `test_env_demo_still_wins_over_a_demo_env`, plus the fresh-clone run: "20 entries and 21 nights, 2026-11-19 to 2026-12-10" |
 | AC3 `.env.example` lists every setting, no values | `test_env_example_lists_every_setting_with_no_values` (fails if a name the code reads is missing, or a value is filled in) |
 | AC4 Ava's own `.env` is never seeded | `test_refuses_avas_env_without_patterns_demo`, plus the existing `test_refuses_avas_own_project` and the real-Oura-connection refusal |
