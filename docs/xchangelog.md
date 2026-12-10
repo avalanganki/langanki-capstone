@@ -27,6 +27,7 @@ Completed items moved from `docs/todo.md`.
 - [x] #12 US04 Source: remember suggested vs typed tags; suggest on edit. Merged 2026-11-05. Evidence: `docs/features/tags.md`
 - [x] #13 US04 Verify: real Claude tag accuracy and cost. 12 of 12 synthetic nights matched, about $0.004 a night, and it works on Streamlit Cloud. Merged 2026-11-05. Evidence: `docs/features/tags.md`. Closes out US04 Claude tags.
 - [x] #26 US04 Suggest tags respects tags already added: Claude is told the entry's tags, and code drops near-duplicates ("caffeine" beside "less caffeine"). Found by Ava in the #23 check-in. Merged 2026-12-03 at Ava's request; checked by Ava afterwards the same day. Main after merge: `pytest` 375 passed, `npm test` 112 passed. Evidence: `docs/features/tags.md`
+- [x] #32 US04 Tags after the answers change: "Your answers changed. Check your tags." on Tonight and Past entries, and Suggest tags then replaces Claude's earlier tags and keeps typed ones (Ava's "re-suggest replaces"); unchanged answers still only add. Also fixed: a second Suggest no longer saves earlier Claude tags as typed. Found by Ava while testing; checked by Ava on localhost and merged 2026-12-10. `npm test` 137 passed (8 new), `pytest` 445 passed. Evidence: `docs/features/tags.md`
 
 ## v0.5.0
 

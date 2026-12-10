@@ -223,7 +223,7 @@ Proof: putting `mergeTags` back in place of the replace fails 2 tests (one per s
 
 ### Check (AC1 to AC4)
 
-To do by Ava in a phone-sized window, with synthetic answers and no screenshots of real data:
+Done by Ava on 2026-12-10 on http://localhost:8000 (the API serving the built app from `dev/32-stale-tags`), with no screenshots of real data: "it works now". She first had to sign in with the right account (her own project's, not the demo login). The checks:
 - Tonight: answer, Suggest tags, type a tag, Back, change the answer, Next: the line shows; Suggest replaces Claude's tag and keeps yours.
 - Suggest twice without changing anything: nothing is removed.
 - Past entries: Edit an entry with a "(suggested)" tag, change an answer, Suggest, Save changes: the new tag shows "(suggested)", your typed tags stay.
