@@ -49,6 +49,9 @@ Decisions (2026-11-05): Ava chose tags before score-aware questions (FR-2). Clau
 - Source: store which tags Claude suggested vs. Ava typed, mark them in Past entries, and Suggest on edit. Issue #12, done, see `docs/xchangelog.md`.
 - Verify: 12 synthetic nights against real Claude, including variant merging and a question-dependent answer (at least 10 match), cost under one cent a night, and the Streamlit Cloud secret. Issue #13, done, see `docs/xchangelog.md`.
 
+### Tags go stale when answers are edited
+Found by Ava while testing, 2026-12-10. If she edits an answer (for example removes "a lot of caffeine"), the tag Claude suggested from it stays, because Suggest tags only ever adds tags (`mergeTags`). Decided by Ava 2026-12-10 ("re-suggest replaces"): when an answer changes, show "Your answers changed. Check your tags." Pressing Suggest tags then replaces the tags Claude suggested before and keeps the ones Ava typed herself (`suggested_tags`, #12). Applies on Tonight (after Back) and in Past entries. Labels: v0.4.0, US04.
+
 ## v0.5.0
 
 ### US05 Link entries to the next night
@@ -84,6 +87,9 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Retire Streamlit: remove `app.py`, its AppTest tests, and the dependency once the new UI is at parity; update CLAUDE.md's run table.
 - Insights screen: now the Patterns dashboard tab, US08.
 
+### Final submission: README "How to run it" and `.env.example`
+From the CP final submission guidelines (read 2026-12-10, due Dec 11 11:59pm): the professor clones the repo, runs `cp .env.example .env`, and follows the README and nothing else. The README needs a "How to run it" section near the top with: What it is, You need, Get the code and install, Secrets, Start it, Try it, Run the tests. `.env.example` must list every variable the app reads, with no values. Decided by Ava 2026-12-10: the "Try it" line says the app runs on made-up demo nights with no Oura ring needed; the professor uses the `patterns-demo` Supabase project and demo login, sent by Ava in the Blackboard submission, never in the repo. Add `PATTERNS_DEMO` to `.env.example`. Closes "Treat `.env.example` placeholders as unset" (values become blank) and the README part of "Let testers use the shared Supabase project". Labels: v0.6.0, US06.
+
 ## v0.7.0
 
 ### US07 Score-aware questions and Claude follow-up
@@ -114,6 +120,14 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 - Tag cards: for each tag, the next night's average sleep score, readiness, and HRV on tagged nights vs. other nights, each with its night count. A minimum night count before a card shows (to decide in the issue).
 - Trend chart: sleep score and readiness over time, with tagged nights marked.
 - Related: "Merge old tags saved under different names" and "Off-topic answers" (Unscheduled) affect the counts; decide in the issue whether either comes first.
+
+Decisions (2026-12-10, Ava), after testing the live dashboard ("visually unappealing"; wants nights with a tag vs without shown as visuals, and a statistical check):
+- **Visual: C + A** from the mockups (https://claude.ai/artifact/4GrfBnkaGMUBNXu92Fxcfh, made-up data). C: every tag in one sleep-score chart, a with-tag dot and a without dot joined by a line, sorted, each row with both night counts and the test result. Tapping a tag opens A: each night as a dot in two rows (with / without), with both averages, for sleep score, readiness, and HRV. Replaces the text-only tag cards.
+- **Statistics: Welch's t-test with guard rails.** Only when each group has 5 or more nights. Worded "Unlikely to be chance alone (p = 0.02)" or "Could be chance (p = 0.21)", never "significant", "proves", or "causes". p-values adjusted for testing several tags at once (Holm). The test uses all stored nights with an entry the evening before, not only the 14-day window, and says how many nights. App code computes it; nothing goes to Claude.
+
+Planned pieces (2026-12-10):
+- Tag statistics: Welch's t-test and Holm adjustment in `patterns.py`, returned by `GET /api/patterns`. Labels: v0.8.0, US08.
+- Tag comparison visuals: chart C with tap-through to A on the Patterns tab. Labels: v0.8.0, US08.
 
 ## Unscheduled
 
