@@ -33,4 +33,5 @@ def get_patterns(to: Optional[datetime.date] = None):
         stored = links.load_stored_nights(client)
         rows = entries.list_entries(client)
     summary = patterns.summarize(rows, stored, to or today)
-    return {"source": "demo" if config.is_demo() else "oura", **summary}
+    tests = patterns.tag_tests(rows, stored, to or today)  # #33: every stored night, not only the 14-day window
+    return {"source": "demo" if config.is_demo() else "oura", **summary, "tests": tests}

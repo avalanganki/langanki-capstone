@@ -12,6 +12,8 @@ import {
   cardLines,
   nightsLabel,
   shown,
+  testLines,
+  testsCaption,
   tooFewLine,
   type PatternsResponse,
 } from '../patterns'
@@ -115,9 +117,15 @@ export function Patterns({ active, version, saved, oura }: { active: boolean; ve
                           {line}
                         </p>
                       ))}
+                      {testLines(data.tests, card.tag).map((line) => (
+                        <p className="small test-line" key={line}>
+                          {line}
+                        </p>
+                      ))}
                     </article>
                   ))}
                   {data.too_few.length > 0 && <p className="small">{tooFewLine(data.too_few)}</p>}
+                  {testsCaption(data.tests) && <p className="small">{testsCaption(data.tests)}</p>}
                 </section>
 
                 <section aria-label="Night by night">
