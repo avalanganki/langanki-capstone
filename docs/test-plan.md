@@ -288,6 +288,16 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC5 Never significant, proves, or causes; note stays | `test_module_never_talks_about_causes_or_calls_claude`; Vitest `never says significant, proves, or causes` |
 | AC6 Suites pass | `pytest` 460 passed, `npm test` 141 passed |
 
+### #34 Tag results in pictures and plain words
+| AC | Test(s) |
+|---|---|
+| AC1 Clear finding: sentence, dot chart of every night, "1 time in N" | Vitest `#34 › puts each clear finding first...`; pytest `test_tag_tests_result_counts_and_holm` (`values`) |
+| AC2 Nothing stands out | Vitest `says when nothing stands out` |
+| AC3 One chart per score, counts, clear ones stand out | Vitest `shows every tested tag in one chart...` (rows, `data-clear`, score switch) |
+| AC4 Unclear and untested only in the short lines | Vitest `puts untested tags in one short line...`, `says when nothing stands out` (no-clear line) |
+| AC5 Method in a closed section, never causes | Vitest `explains the method in a closed section`, `never says a habit causes a score...` |
+| AC6 Suites pass | `npm test` 142 passed, `pytest` 460 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

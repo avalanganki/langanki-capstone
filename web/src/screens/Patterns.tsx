@@ -4,20 +4,28 @@ import { formatShortDate, formatToday, todayIso } from '../dates'
 import { DEMO, FROM_OURA, showValue } from '../nights'
 import type { Oura } from '../oura'
 import {
+  NOTHING_STANDS_OUT,
+  findingSentence,
+  findingTitle,
+  findings,
+  luckLine,
+  noClearLine,
+  notEnoughLine,
+  overviewRows,
+  type Metric,
+  type Tests,
   COLORS,
   CONNECT,
   METRICS,
   NOTE,
   NOT_ENOUGH,
-  cardLines,
   nightsLabel,
   shown,
-  testLines,
   testsCaption,
-  tooFewLine,
   type PatternsResponse,
 } from '../patterns'
 import { NightSky } from './NightSky'
+import { DotStrip, TagOverview } from './TagCharts'
 import { TrendChart } from './TrendChart'
 
 type Load = { state: 'loading' } | { state: 'ok'; data: PatternsResponse } | { state: 'error'; message: string }
@@ -106,27 +114,7 @@ export function Patterns({ active, version, saved, oura }: { active: boolean; ve
                   unit=" ms"
                 />
 
-                <section className="pattern-cards" aria-label="Tags">
-                  <h2 className="section-title">Tags and the night after</h2>
-                  {data.tags.length === 0 && <p className="small">{NOT_ENOUGH}</p>}
-                  {data.tags.map((card) => (
-                    <article className="pattern-card" key={card.tag} aria-label={card.tag}>
-                      <h3 className="pattern-tag">{card.tag}</h3>
-                      {cardLines(card).map((line) => (
-                        <p className="entry-line" key={line}>
-                          {line}
-                        </p>
-                      ))}
-                      {testLines(data.tests, card.tag).map((line) => (
-                        <p className="small test-line" key={line}>
-                          {line}
-                        </p>
-                      ))}
-                    </article>
-                  ))}
-                  {data.too_few.length > 0 && <p className="small">{tooFewLine(data.too_few)}</p>}
-                  {testsCaption(data.tests) && <p className="small">{testsCaption(data.tests)}</p>}
-                </section>
+                <TagSection tests={data.tests} />
 
                 <section aria-label="Night by night">
                   <h2 className="section-title">Night by night</h2>
@@ -173,3 +161,74 @@ function hrvDomain(values: (number | null)[]): [number, number] {
   const hi = Math.ceil((Math.max(...kept) + 5) / 10) * 10
   return [lo, hi === lo ? lo + 10 : hi]
 }
+
+/** #34: the tag results in pictures and plain words. Clear findings first, then one chart, then two short lines. */
+function TagSection({ tests }: { tests: Tests | undefined }) {
+  const [metric, setMetric] = useState<Metric>('sleep_score')
+  if (!tests) return null
+  const found = findings(tests)
+  const rows = overviewRows(tests, metric)
+  const noClear = noClearLine(tests)
+  const notEnough = notEnoughLine(tests)
+  return (
+    <>
+      <section className="pattern-cards" aria-label="What stands out">
+        <h2 className="section-title">What stands out</h2>
+        {found.length === 0 && <p className="entry-line">{NOTHING_STANDS_OUT}</p>}
+        {found.map((f) => (
+          <article className="pattern-card" key={`${f.tag}-${f.metric}`} aria-label={findingTitle(f)}>
+            <h3 className="pattern-tag">{findingTitle(f)}</h3>
+            <p className="entry-line">{findingSentence(f)}</p>
+            <DotStrip tag={f.tag} metric={f.metric} test={f.test} />
+            <p className="small">{luckLine(f.test.p!)}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="pattern-cards" aria-label="Each tag">
+        <h2 className="section-title">Each tag, night after</h2>
+        <div className="chips" role="group" aria-label="Score">
+          {METRICS.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              className="chip"
+              aria-pressed={metric === key}
+              onClick={() => setMetric(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {rows.length > 0 ? (
+          <>
+            <p className="small chart-legend">
+              <span className="swatch" style={{ background: COLORS[metric] }} aria-hidden="true" /> After the tag{' '}
+              <span className="swatch other" aria-hidden="true" /> Other nights. Brighter rows stand out.
+            </p>
+            <TagOverview metric={metric} rows={rows} />
+          </>
+        ) : (
+          <p className="small">No tag has 5 nights with it and 5 without for this score yet.</p>
+        )}
+        {noClear && <p className="small">{noClear}</p>}
+        {notEnough && <p className="small">{notEnough}</p>}
+        <details className="how">
+          <summary>How this is worked out</summary>
+          <p className="small">
+            Each tag compares the nights after evenings with that tag to the nights after evenings without it. A tag is
+            compared only once it has at least 5 nights each way.
+          </p>
+          <p className="small">
+            &ldquo;1 time in 35&rdquo; means: if the tag made no difference at all, random night-to-night ups and downs would
+            make a gap this big about once in 35 tries. Only gaps rarer than 1 time in 20 are shown under &ldquo;What stands
+            out&rdquo;, after allowing for checking many tags at once (Welch&rsquo;s t-test, Holm adjustment).
+          </p>
+          {testsCaption(tests) && <p className="small">{testsCaption(tests)}</p>}
+          <p className="small">These are possible patterns, never causes. Other things that happen on the same days can explain a gap.</p>
+        </details>
+      </section>
+    </>
+  )
+}
+
