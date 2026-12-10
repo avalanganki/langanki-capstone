@@ -228,7 +228,7 @@ describe('Past entries', () => {
       expect(screen.getByRole('button', { name: 'Remove stress' })).toBeInTheDocument()
     })
 
-    it('Save changes sends answers in order, tags, and null suggested_tags, then shows the update', async () => {
+    it('Save changes sends answers in order, tags, and the Claude tags still there, then shows the update', async () => {
       const fetchMock = api(undefined, { 'PUT /api/entries/2': updated })
       render(<Tabs />)
       await openEntry(/Wed, Jan 5, 2000/)
@@ -247,7 +247,7 @@ describe('Past entries', () => {
           { question: Q3, answer: 'Reading' },
         ],
         tags: ['low energy', 'nap'],
-        suggested_tags: null,
+        suggested_tags: ['low energy'], // #32: still Claude's, so still marked suggested
       })
       expect(screen.getByText('Better')).toBeInTheDocument()
       expect(screen.getByText('Tags: low energy, nap')).toBeInTheDocument()
@@ -334,6 +334,73 @@ describe('Past entries', () => {
       expect(await screen.findByRole('button', { name: 'Remove nap' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Remove energy' })).not.toBeInTheDocument() // overlaps "low energy"
       expect((sentBody(fetchMock, 'POST', '/api/tags/suggest') as { tags: string[] }).tags).toEqual(['stress', 'low energy'])
+    })
+
+    describe('#32 tags after the answers change', () => {
+      const CHANGED = 'Your answers changed. Check your tags.'
+      const HINT = 'Suggest tags replaces the tags Claude added earlier and keeps the ones you typed.'
+
+      it('shows the line, then Suggest replaces Claude\'s earlier tags and keeps typed ones (AC1, AC2, AC4)', async () => {
+        const fetchMock = api(undefined, {
+          'POST /api/tags/suggest': { status: 200, body: { tags: [{ tag: 'tea', is_new: true }] } },
+          'PUT /api/entries/2': updated,
+        })
+        render(<Tabs />)
+        await openEntry(/Wed, Jan 5, 2000/)
+        await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument()
+        await userEvent.clear(within(editForm()).getByLabelText(Q1))
+        await userEvent.type(within(editForm()).getByLabelText(Q1), 'Calm afternoon')
+        expect(screen.getByRole('status')).toHaveTextContent(`${CHANGED} ${HINT}`)
+
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        expect(await screen.findByRole('button', { name: 'Remove tea' })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Remove low energy' })).not.toBeInTheDocument() // Claude's, replaced
+        expect(screen.getByRole('button', { name: 'Remove stress' })).toBeInTheDocument() // typed, kept
+        expect((sentBody(fetchMock, 'POST', '/api/tags/suggest') as { tags: string[] }).tags).toEqual(['stress'])
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument() // tags match the answers again
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+        await screen.findByText('Updated your entry for 2000-01-05.')
+        const sent = sentBody(fetchMock, 'PUT', '/api/entries/2') as { tags: string[]; suggested_tags: string[] }
+        expect(sent.tags).toEqual(['stress', 'tea'])
+        expect(sent.suggested_tags).toEqual(['tea'])
+      })
+
+      it('unchanged answers: no line, and Suggest removes nothing (AC3)', async () => {
+        const fetchMock = api(undefined, {
+          'POST /api/tags/suggest': { status: 200, body: { tags: [{ tag: 'nap', is_new: false }] } },
+          'PUT /api/entries/2': updated,
+        })
+        render(<Tabs />)
+        await openEntry(/Wed, Jan 5, 2000/)
+        await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        expect(await screen.findByRole('button', { name: 'Remove nap' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Remove low energy' })).toBeInTheDocument()
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+        await screen.findByText('Updated your entry for 2000-01-05.')
+        expect((sentBody(fetchMock, 'PUT', '/api/entries/2') as { suggested_tags: string[] }).suggested_tags).toEqual([
+          'low energy',
+          'nap',
+        ])
+      })
+
+      it('an entry from before tag sources keeps every tag, since all count as typed', async () => {
+        const preSource = { ...NEWER, suggested_tags: [], tag_sources: NEWER.tags.map((tag) => ({ tag, source: 'typed' })) }
+        api([preSource as Entry], { 'POST /api/tags/suggest': { status: 200, body: { tags: [{ tag: 'tea', is_new: true }] } } })
+        render(<Tabs />)
+        await openEntry(/Wed, Jan 5, 2000/)
+        await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+        await userEvent.type(within(editForm()).getByLabelText(Q1), ' and tea')
+        expect(screen.getByRole('status')).toHaveTextContent(CHANGED)
+        expect(screen.getByRole('status')).not.toHaveTextContent(HINT) // no Claude tags to replace
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        expect(await screen.findByRole('button', { name: 'Remove tea' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Remove stress' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Remove low energy' })).toBeInTheDocument()
+      })
     })
 
     it('without a Claude key, says suggestions are off', async () => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, GENERIC_ERROR, apiDelete, apiGet, apiPost, apiPut } from '../api'
 import { formatToday } from '../dates'
 import { countLine, formatLongDate, isBasePair, isFollowUp, tagsLine, type Entry } from '../entries'
-import { dropOverlaps, mergeTags } from '../tags'
+import { ANSWERS_CHANGED, REPLACE_HINT, dropOverlaps, mergeTags, replaceSuggested } from '../tags'
 import { NightSky } from './NightSky'
 import { SleepCard } from './SleepCard'
 import { TagEditor } from './TagEditor'
@@ -30,7 +30,10 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
   // Edit form
   const [answers, setAnswers] = useState<string[]>([])
   const [tags, setTags] = useState<string[]>([])
-  const [suggested, setSuggested] = useState<string[] | null>(null) // null: no Suggest this edit
+  // Tags Claude added (#32): from the saved entry, then from each Suggest in this edit.
+  const [claudeTags, setClaudeTags] = useState<string[]>([])
+  // The answers the tags were made from: the saved ones, or those of the last Suggest (#32).
+  const [tagsFrom, setTagsFrom] = useState('')
   const [newTags, setNewTags] = useState<string[]>([])
   const [suggestError, setSuggestError] = useState('')
 
@@ -68,7 +71,8 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
   function startEdit(e: Entry) {
     setAnswers(e.answers.map((a) => a.answer))
     setTags(e.tags)
-    setSuggested(null)
+    setClaudeTags(e.tag_sources.filter((t) => t.source === 'suggested').map((t) => t.tag))
+    setTagsFrom(JSON.stringify(e.answers.map((a) => a.answer)))
     setNewTags([])
     setSuggestError('')
     setError('')
@@ -82,7 +86,12 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
     )
   }
 
+  const answersChanged = mode === 'edit' && tags.length > 0 && JSON.stringify(answers) !== tagsFrom
+
   async function suggest(e: Entry) {
+    // #32: after the answers change, Claude's earlier tags are replaced, so Claude is told only the typed ones.
+    const replacing = answersChanged
+    const keep = replacing ? tags.filter((t) => !claudeTags.includes(t)) : tags
     setBusy(true)
     setSuggestError('')
     setNewTags([])
@@ -98,13 +107,14 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
             : { question: a.question, answer: answers[i] ?? '' },
         )
       // #26: Claude is told the tags already here, and near-duplicates are dropped.
-      const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', { pairs, tags })
+      const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', { pairs, tags: keep })
       const found = dropOverlaps(
         result.tags.map((t) => t.tag),
-        tags,
+        keep,
       )
-      setTags((prev) => mergeTags(prev, found))
-      setSuggested(found)
+      setTags((prev) => (replacing ? replaceSuggested(prev, claudeTags, found) : mergeTags(prev, found)))
+      setClaudeTags((prev) => (replacing ? found : mergeTags(prev, found)))
+      setTagsFrom(JSON.stringify(answers))
       setNewTags(result.tags.filter((t) => t.is_new && found.includes(t.tag)).map((t) => t.tag))
     } catch (err) {
       setSuggestError(message(err)) // tags are kept
@@ -120,7 +130,7 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
       const updated = await apiPut<Entry>(`/api/entries/${e.id}`, {
         answers: e.answers.map((a, i) => ({ question: a.question, answer: answers[i] ?? '' })),
         tags,
-        suggested_tags: suggested,
+        suggested_tags: claudeTags.filter((t) => tags.includes(t)),
       })
       replace(updated)
       setMode('view')
@@ -256,6 +266,12 @@ export function PastEntries({ active, version = 0 }: { active: boolean; version?
             ))}
 
             <p className="tags-label">Tags</p>
+            {answersChanged && (
+              <p className="note" role="status">
+                {ANSWERS_CHANGED}
+                {tagsOn && claudeTags.some((t) => tags.includes(t)) ? ` ${REPLACE_HINT}` : ''}
+              </p>
+            )}
             <TagEditor tags={tags} onChange={setTags} />
             {tagsOn ? (
               <>

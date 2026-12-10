@@ -3,7 +3,7 @@ import { ApiError, GENERIC_ERROR, apiGet, apiPost } from '../api'
 import { formatShortDate, formatToday, todayIso } from '../dates'
 import { BASE_QUESTIONS, FOLLOW_UP_NOTE, WAITING_FOR_FOLLOW_UP, followUpWait, type Question } from '../questions'
 import type { Oura } from '../oura'
-import { cleanTags, dropOverlaps, mergeTags } from '../tags'
+import { ANSWERS_CHANGED, REPLACE_HINT, cleanTags, dropOverlaps, mergeTags, replaceSuggested } from '../tags'
 import { NightSky } from './NightSky'
 import type { NightsResponse } from '../nights'
 import { OuraBar } from './OuraBar'
@@ -53,7 +53,10 @@ export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: str
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [tags, setTags] = useState<string[]>([])
   const [newTag, setNewTag] = useState('')
-  const [suggested, setSuggested] = useState<string[]>([])
+  // Every tag a Suggest added (#32), so a later Suggest can replace them and Save can mark them.
+  const [claudeTags, setClaudeTags] = useState<string[]>([])
+  // The answers the last Suggest used (#32): different answers now mean the tags may be stale.
+  const [suggestedFrom, setSuggestedFrom] = useState<string | null>(null)
   const [newTags, setNewTags] = useState<string[]>([])
   const [suggesting, setSuggesting] = useState(false)
   const [suggestError, setSuggestError] = useState('')
@@ -132,6 +135,8 @@ export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: str
   const suggestPairs = (): Pair[] =>
     followUp ? [...basePairs, { question: followUp.question, answer: answers[followUp.question] ?? '', kind: 'follow_up' }] : basePairs
 
+  const answersChanged = suggestedFrom !== null && suggestedFrom !== JSON.stringify(suggestPairs()) && tags.length > 0
+
   function setAnswer(i: number, text: string) {
     setSaved('')
     const question = allQuestions[i].question
@@ -153,17 +158,22 @@ export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: str
     setSuggesting(true)
     setSuggestError('')
     setNewTags([])
+    // #32: after the answers change, Claude's earlier tags are replaced, so Claude is told only the typed ones.
+    const replacing = answersChanged
+    const keep = replacing ? tags.filter((t) => !claudeTags.includes(t)) : tags
+    const pairs = suggestPairs()
     try {
       const result = await apiPost<{ tags: { tag: string; is_new: boolean }[] }>('/api/tags/suggest', {
-        pairs: suggestPairs(),
-        tags, // #26: Claude won't repeat these or suggest near-duplicates
+        pairs,
+        tags: keep, // #26: Claude won't repeat these or suggest near-duplicates
       })
       const found = dropOverlaps(
         result.tags.map((t) => t.tag),
-        tags,
+        keep,
       )
-      setTags((prev) => mergeTags(prev, found))
-      setSuggested(found)
+      setTags((prev) => (replacing ? replaceSuggested(prev, claudeTags, found) : mergeTags(prev, found)))
+      setClaudeTags((prev) => (replacing ? found : mergeTags(prev, found)))
+      setSuggestedFrom(JSON.stringify(pairs))
       setNewTags(result.tags.filter((t) => t.is_new && found.includes(t.tag)).map((t) => t.tag))
     } catch (err) {
       setSuggestError(message(err)) // existing tags are kept
@@ -180,14 +190,15 @@ export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: str
         entry_date: entryDate,
         answers: savedPairs(),
         tags,
-        suggested_tags: suggested,
+        suggested_tags: claudeTags.filter((t) => tags.includes(t)),
       })
       const message = `Saved your entry for ${formatShortDate(entryDate)}.`
       setSaved(message)
       setAnswers({})
       setFollow(null)
       setTags([])
-      setSuggested([])
+      setClaudeTags([])
+      setSuggestedFrom(null)
       setNewTags([])
       setSuggestError('')
       setStep(0)
@@ -311,6 +322,13 @@ export function Tonight({ oura, onSaved }: { oura: Oura; onSaved?: (message: str
               </ul>
             ) : (
               <p className="skipped">No tags yet.</p>
+            )}
+
+            {answersChanged && (
+              <p className="note" role="status">
+                {ANSWERS_CHANGED}
+                {tagsOn && claudeTags.some((t) => tags.includes(t)) ? ` ${REPLACE_HINT}` : ''}
+              </p>
             )}
 
             <form className="row" onSubmit={addTag}>

@@ -26,3 +26,15 @@ export function dropOverlaps(suggested: string[], current: string[]): string[] {
 export function mergeTags(current: string[], suggested: string[]): string[] {
   return [...current, ...suggested.filter((t) => !current.includes(t))]
 }
+
+/** #32: after the answers change, Suggest tags replaces the tags Claude added earlier and keeps the typed ones. */
+export function replaceSuggested(current: string[], claudeTags: string[], found: string[]): string[] {
+  return mergeTags(
+    current.filter((t) => !claudeTags.includes(t)),
+    found,
+  )
+}
+
+/** #32: shown when the answers differ from the ones the tags were made from. */
+export const ANSWERS_CHANGED = 'Your answers changed. Check your tags.'
+export const REPLACE_HINT = 'Suggest tags replaces the tags Claude added earlier and keeps the ones you typed.'
