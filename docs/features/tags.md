@@ -201,3 +201,30 @@ Putting an alcohol seed tag back fails 2 of them. Streamlit's tests, the web fal
 `pytest -q`: 384 passed. `npm test`: 112 passed.
 
 Real-Claude tag check after #27 (2026-12-03, `scripts/check_tags.py`, `claude-opus-5-5`): **12 of 12** synthetic cases matched with the new questions and the rewritten cases, the same as before. 11 Claude calls (the all-blank case makes none), 8,551 input and 247 output tokens, about $0.0391 total, or $0.0036 per night.
+
+## Tags after the answers change (issue #32)
+
+Built on 2026-12-10 on `dev/32-stale-tags`. Found by Ava while testing: after she edited an answer, the tag Claude had suggested from it stayed, because Suggest tags only ever added tags.
+
+What it does (Tonight and Past entries):
+- When the answers differ from the ones the tags were made from (the last Suggest on Tonight; the saved answers, or the last Suggest, in Past entries) and there are tags, the app says "Your answers changed. Check your tags." If some tags came from Claude and suggestions are on, it adds "Suggest tags replaces the tags Claude added earlier and keeps the ones you typed."
+- Suggest tags after a change replaces Claude's earlier tags and keeps typed ones (`replaceSuggested` in `src/tags.ts`). Claude is told only the typed tags (#26). With unchanged answers it still only adds.
+
+Decided while building:
+- Each screen now keeps every Claude-added tag (`claudeTags`) and saves those still on the entry as `suggested_tags`. Before, a second Suggest overwrote the list with its own batch, so earlier Claude tags were saved as typed, and Past entries sent `null` (keep what was stored).
+- Entries from before #12 have no sources, so all their tags count as typed and are never replaced.
+- Streamlit isn't changed (it's being retired).
+
+Tests (Vitest, synthetic text): `replaceSuggested (#32)` (3), Tonight `#32 tags after the answers change` (2), Past entries `#32 tags after the answers change` (3), and the Past entries save test now expects `suggested_tags: ['low energy']` instead of `null`.
+
+Proof: putting `mergeTags` back in place of the replace fails 2 tests (one per screen); restored.
+
+`npm test`: 137 passed (8 new). `pytest`: 445 passed. `npm run build` and `npm run lint` are clean; the API serves the new build (health ok, page 200, clean log).
+
+### Check (AC1 to AC4)
+
+Done by Ava on 2026-12-10 on http://localhost:8000 (the API serving the built app from `dev/32-stale-tags`), with no screenshots of real data: "it works now". She first had to sign in with the right account (her own project's, not the demo login). The checks:
+- Tonight: answer, Suggest tags, type a tag, Back, change the answer, Next: the line shows; Suggest replaces Claude's tag and keeps yours.
+- Suggest twice without changing anything: nothing is removed.
+- Past entries: Edit an entry with a "(suggested)" tag, change an answer, Suggest, Save changes: the new tag shows "(suggested)", your typed tags stay.
+

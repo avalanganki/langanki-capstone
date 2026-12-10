@@ -269,6 +269,15 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC5 README has the seven parts and the Try it line | Read against the guidelines' template |
 | AC6 Suites pass | `pytest` 445 passed (4 new), `npm test` 129 passed |
 
+### #32 Tags after the answers change
+| AC | Test(s) |
+|---|---|
+| AC1 A changed answer shows "Your answers changed. Check your tags." | Tonight `Back and a changed answer show the line...`; Past entries `shows the line, then Suggest replaces...`, `an entry from before tag sources...` (line without the hint) |
+| AC2 Suggest then replaces Claude's earlier tags, keeps typed ones | the same two tests (pills, and Claude is sent only the typed tags); `replaceSuggested (#32)` (3 unit tests) |
+| AC3 Unchanged answers: Suggest removes nothing | Tonight `Suggest again with the same answers...`; Past entries `unchanged answers: no line...` |
+| AC4 Past entries saves the new tags with the right marks | Past entries `shows the line, then Suggest replaces...` (`suggested_tags: ['tea']`), `Save changes sends ... the Claude tags still there` |
+| AC5 Suites pass | `npm test` 137 passed, `pytest` 445 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

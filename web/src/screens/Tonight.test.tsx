@@ -297,6 +297,63 @@ describe('Tonight', () => {
       })
     })
 
+    describe('#32 tags after the answers change', () => {
+      const CHANGED = 'Your answers changed. Check your tags.'
+      const HINT = 'Suggest tags replaces the tags Claude added earlier and keeps the ones you typed.'
+      // Each Suggest gets the next reply.
+      const replies = (...batches: string[][]) => {
+        let call = 0
+        return () => ({ status: 200, body: { tags: (batches[call++] ?? []).map((tag) => ({ tag, is_new: false })) } })
+      }
+
+      it('Back and a changed answer show the line; Suggest replaces Claude\'s tags and keeps typed ones (AC1, AC2)', async () => {
+        const fetchMock = fakeApi({ 'POST /api/tags/suggest': replies(['a lot of caffeine'], ['tea']) })
+        render(<Tonight />)
+        await toTags()
+        await userEvent.type(screen.getByLabelText('Add a tag'), 'reading{enter}')
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        await screen.findByRole('button', { name: 'Remove a lot of caffeine' })
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+        await userEvent.clear(screen.getByLabelText(Q3))
+        await userEvent.type(screen.getByLabelText(Q3), 'Tea and a book')
+        await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+        expect(await screen.findByText(`${CHANGED} ${HINT}`)).toBeInTheDocument()
+
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        await screen.findByRole('button', { name: 'Remove tea' })
+        expect(tagPills()).toEqual(['reading', 'tea'])
+        const calls = fetchMock.mock.calls.filter(([p]) => p === '/api/tags/suggest')
+        expect(JSON.parse(calls[1][1]?.body as string).tags).toEqual(['reading']) // only the typed tag goes along
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument()
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitForCall(fetchMock, '/api/entries')
+        const sent = sentBody(fetchMock, 'POST', '/api/entries') as { tags: string[]; suggested_tags: string[] }
+        expect(sent.tags).toEqual(['reading', 'tea'])
+        expect(sent.suggested_tags).toEqual(['tea'])
+      })
+
+      it('Suggest again with the same answers removes nothing, and both batches are saved as suggested (AC3)', async () => {
+        const fetchMock = fakeApi({ 'POST /api/tags/suggest': replies(['a lot of caffeine'], ['stress']) })
+        render(<Tonight />)
+        await toTags()
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        await screen.findByRole('button', { name: 'Remove a lot of caffeine' })
+        await userEvent.click(screen.getByRole('button', { name: 'Suggest tags' }))
+        await screen.findByRole('button', { name: 'Remove stress' })
+        expect(tagPills()).toEqual(['a lot of caffeine', 'stress'])
+        expect(screen.queryByText(CHANGED, { exact: false })).not.toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitForCall(fetchMock, '/api/entries')
+        expect((sentBody(fetchMock, 'POST', '/api/entries') as { suggested_tags: string[] }).suggested_tags).toEqual([
+          'a lot of caffeine',
+          'stress',
+        ])
+      })
+    })
+
     it('#26: a suggestion that overlaps a tag I added is not added', async () => {
       const fetchMock = fakeApi({
         'POST /api/tags/suggest': {
