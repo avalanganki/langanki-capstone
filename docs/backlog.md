@@ -140,6 +140,9 @@ Found while updating `docs/features/frontend.md` for the Render deploy (#30), 20
 ### `.dockerignore` misses `web/.env.local`
 Found while updating the PRD for the Render deploy (#30), 2026-12-10. `.dockerignore`'s `.env` and `.env.*` lines only match files at the repo root, so a local `docker build` copies `web/.env.local` into the build stage, and Vite can bake its values into the bundle. That file holds only the Supabase URL and publishable key (no secret), `/env.js` overrides them at runtime, and Render builds from Git where the file doesn't exist, so the live sites are not affected. Add `**/.env` and `**/.env.*` (keeping `.env.example` out of the image is fine) and extend `test_deploy.py` to check it. Labels: v0.6.0, US06.
 
+### Sign-ups are on in Ava's Supabase project
+Found while helping Ava sign in for the #32 check, 2026-12-10: her project's auth settings report `disable_signup: false`, though the #18 setup turned "Allow new users to sign up" off. Nobody else can use Patterns (the API allows only `ALLOWED_USER_ID`, and the web app signs in with `shouldCreateUser: false`), but anyone could create an account in the project. Turn it off again in Supabase → Authentication → Sign In / Providers, and check the demo project too. Labels: v0.6.0, US06.
+
 ### Question generation: don't ask about screen use
 Scheduled in US07 Follow-up, issue #23 (2026-11-28). **Built in #23 (2026-12-03):** the follow-up prompt forbids screens, phones, and screen time, and code drops any follow-up that mentions them.
 Found in `docs/notes.md` (Oct 1, item 3). Ava answers on a screen, so a question like "what time did you stop looking at screens?" doesn't work. The Claude prompt for nightly questions should steer away from screen-time questions. Pick up with the question-generation story (FR-2).
