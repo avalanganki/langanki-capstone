@@ -438,5 +438,5 @@ Proof: not drawing the result lines fails 1 test; restored. `npm test`: 141 pass
 
 ### Check (AC1, AC2, AC4)
 
-To do by Ava with the demo data or her own, no screenshots of real data: open Patterns; each tag card has a result line per score with p and both counts; a tag with few nights says "too few nights to test" with no p; the caption names how many nights and the dates, reaching back past the 14 days.
+Merged 2026-12-10 at Ava's request before her check: her own account has too few tagged nights to show results, so the check moves to the live demo (https://patterns-demo.onrender.com) after the redeploy. Still open (backlog: "Check #33 tag statistics on the live demo"). To do there, no screenshots of real data: open Patterns; each tag card has a result line per score with p and both counts; a tag with few nights says "too few nights to test" with no p; the caption names how many nights and the dates, reaching back past the 14 days.
 
