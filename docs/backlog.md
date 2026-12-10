@@ -127,7 +127,7 @@ Decisions (2026-12-10, Ava), after testing the live dashboard ("visually unappea
 
 Planned pieces (2026-12-10):
 - Tag statistics: Welch's t-test and Holm adjustment in `patterns.py`, returned by `GET /api/patterns`. Issue #33, done, see `docs/xchangelog.md`. Labels: v0.8.0, US08.
-- ~~Tag comparison visuals: chart C with tap-through to A on the Patterns tab.~~ **Cut for the Dec 11 submission (2026-12-10, Ava).** Not started; the backend it needs (#33) is done, and the tag cards already show each result in words with p and night counts. The chosen design and mockup stay here for later. Labels: v0.8.0, US08.
+- Tag comparison visuals: chart C and dot strips (A) with the results in plain words. Cut earlier on 2026-12-10, then **back the same day by Ava's request** after checking #33 on the live demo: the "could be chance" lines and bare p-values were unreadable. Issue #34, see `docs/todo.md`. Labels: v0.8.0, US08.
 
 ## Unscheduled
 
