@@ -178,8 +178,8 @@ def tag_tests(entries, stored_nights, to):
             enough = len(with_tag) >= TEST_MIN_NIGHTS and len(others) >= TEST_MIN_NIGHTS
             result = welch(with_tag, others) if enough else None
             tests[f] = {
-                "with": _avg(with_tag),
-                "without": _avg(others),
+                "with": {**_avg(with_tag), "values": with_tag},  # #34: every night, for the dot strips (browser only)
+                "without": {**_avg(others), "values": others},
                 "raw_p": result[2] if result else (1.0 if enough else None),  # no spread at all: no difference
             }
         rows.append({"tag": tag, "tests": tests})

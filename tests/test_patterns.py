@@ -179,12 +179,17 @@ def test_tag_tests_result_counts_and_holm():
     out = patterns.tag_tests(entries_, nights_, TODAY)
     caffeine = next(t for t in out["tags"] if t["tag"] == "late caffeine")["tests"]
     sleep = caffeine["sleep_score"]
-    assert sleep["with"] == {"avg": 68.5, "nights": 6} and sleep["without"] == {"avg": 79.6, "nights": 8}
+    assert sleep["with"] == {"avg": 68.5, "nights": 6, "values": CAFFEINE} and sleep["without"] == {"avg": 79.6, "nights": 8, "values": OTHER}
     # Only "late caffeine" is testable for sleep ("reading" is on every night, so it has no other nights): Holm times 1.
     assert sleep["p"] == round(SCIPY["caffeine"][3], 4) and sleep["result"] == "unlikely_chance"
     assert caffeine["readiness"]["result"] == "unlikely_chance"
     # HRV is missing on every caffeine night: skipped, never 0, so too few to test.
-    assert caffeine["avg_hrv"] == {"with": {"avg": None, "nights": 0}, "without": {"avg": 50.0, "nights": 8}, "p": None, "result": "too_few"}
+    assert caffeine["avg_hrv"] == {
+        "with": {"avg": None, "nights": 0, "values": []},
+        "without": {"avg": 50.0, "nights": 8, "values": [50] * 8},
+        "p": None,
+        "result": "too_few",
+    }
     reading = next(t for t in out["tags"] if t["tag"] == "reading")["tests"]["sleep_score"]
     assert reading["result"] == "too_few" and reading["without"]["nights"] == 0
 

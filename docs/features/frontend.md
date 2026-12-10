@@ -440,3 +440,36 @@ Proof: not drawing the result lines fails 1 test; restored. `npm test`: 141 pass
 
 Merged 2026-12-10 at Ava's request before her check: her own account has too few tagged nights to show results, so the check moves to the live demo (https://patterns-demo.onrender.com) after the redeploy. Still open (backlog: "Check #33 tag statistics on the live demo"). To do there, no screenshots of real data: open Patterns; each tag card has a result line per score with p and both counts; a tag with few nights says "too few nights to test" with no p; the caption names how many nights and the dates, reaching back past the 14 days.
 
+## Tag results in pictures and plain words (issue #34)
+
+Built on 2026-12-10 on `dev/34-tag-visuals`, by Ava's request after checking #33 on the live demo: "could be chance" on every card was distracting, and a p-value explains nothing to someone who doesn't know a t-test. Visuals C + A from the mockups.
+
+What the Patterns tab shows now, below the averages and trend charts:
+- **What stands out:** one card per clear finding, strongest first (`findings` in `src/patterns.ts`). Each card has:
+  - a title ("Readiness lower after stress")
+  - a sentence with both averages and counts
+  - a dot strip with every night as a dot and both averages marked (`DotStrip`, design A)
+  - the p-value in plain words: "If this tag made no difference, a gap this big would turn up by luck about 1 time in 35."
+  - With no clear findings: "Nothing stands out yet. Patterns get clearer with more nights."
+- **Each tag, night after:** one chart per score (chips: Sleep score, Readiness, HRV), with each tested tag's with-tag and other-nights dots joined by a line. Biggest gap first; clear findings bright, the rest muted (`TagOverview`, design C).
+- **Two short lines:** "No clear difference yet: …" and "Not enough nights to test yet: nap (3 nights with it), caffeine (only 1 night without it)."
+- **How this is worked out:** a closed section explaining the comparison, the 5-night minimum, what "1 time in 35" means, the adjustment for many tags, and "possible patterns, never causes".
+- The 14-night text tag cards and the #33 result lines are gone. No "could be chance", "p =", "significant", "proves", or "causes" in the visible text.
+
+Decided while building:
+- `tag_tests` also returns each side's night values (`values`), so the dot strips show every night. Browser only, never Claude.
+- **Rendered and looked at, not just tested.** Screenshots at 390px with the demo data's real results, in a temporary preview page that wasn't committed. That look changed four things:
+  - The first screenshot was cut off on the right; desktop Chrome lays pages out at about 500px, so the preview was forced to 390px, and then everything fit.
+  - "hrv averaged" became "HRV averaged".
+  - "caffeine (18 nights)" under "not enough nights" became "caffeine (only 1 night without it)", since it's the other side that's short.
+  - Chart text went from 10–11px to 12–13px, the `themes.md` minimum.
+- Colors: the with-tag dots use each score's validated series color (#29); other nights a light neutral, so the two also differ in lightness.
+
+Tests: `Patterns (#29) › #34 tag results in pictures and plain words` (6): findings first, with the sentence, every-night dots, and "1 time in N"; nothing stands out; the overview chart, highlighting, and score switch (HRV too-few tags not charted); the too-few line and no "could be chance" or p text; the closed method section; and no section from an older API. The wording test now checks the new sections. pytest checks `values`.
+
+Proof: letting unclear results into "What stands out" fails 2 tests; restored. `npm test`: 142 passed. `pytest`: 460 passed. `npm run build` and `npm run lint` are clean.
+
+### Check (AC1 to AC5)
+
+To do by Ava with the demo data, no screenshots of real data: the clear findings come first with a dot chart and "about 1 time in N"; the overview chart switches score; unclear and untested tags are only in the two short lines; "How this is worked out" opens and reads plainly.
+

@@ -3,7 +3,7 @@
 import { formatShortDate } from './dates'
 import { showValue } from './nights'
 
-export type Avg = { avg: number | null; nights: number }
+export type Avg = { avg: number | null; nights: number; values?: number[] } // values: each night (#34)
 export type Metric = 'sleep_score' | 'readiness' | 'avg_hrv'
 export type PatternNight = {
   date: string
@@ -60,42 +60,6 @@ export function shown(avg: Avg, unit = ''): string {
   return avg.avg === null ? 'No data' : `${showValue(avg.avg)}${unit}`
 }
 
-/** Fixed-template lines for one tag card. Compares; never says one thing causes another. */
-export function cardLines(card: TagCard): string[] {
-  return METRICS.map(({ key, label, unit }) => {
-    const lead = key === 'sleep_score' ? `Nights after ${card.tag}: ${label.toLowerCase()}` : label
-    return (
-      `${lead} ${shown(card.with[key], unit)} (${nightsLabel(card.with[key].nights)}). ` +
-      `Other nights: ${shown(card.without[key], unit)} (${nightsLabel(card.without[key].nights)}).`
-    )
-  })
-}
-
-/** "Not enough nights yet to compare: nap (2 with, 9 without), caffeine (11 with, 1 without)." */
-export function tooFewLine(items: { tag: string; nights: number; other_nights: number }[]): string {
-  const parts = items.map((t) => `${t.tag} (${t.nights} with, ${t.other_nights} without)`)
-  return `Not enough nights yet to compare: ${parts.join(', ')}.`
-}
-
-/** "p < 0.001" or "p = 0.02". */
-export function pText(p: number): string {
-  return p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(2)}`
-}
-
-/** #33: one fixed-template result line. Never "significant", "proves", or "causes". */
-export function testLine(label: string, t: TagTest): string {
-  const counts = `${t.with.nights} vs ${nightsLabel(t.without.nights)}`
-  if (t.result === 'too_few' || t.p === null) return `${label}: too few nights to test (${counts}).`
-  const verdict = t.result === 'unlikely_chance' ? 'unlikely to be chance alone' : 'could be chance'
-  return `${label}: ${verdict} (${pText(t.p)}, ${counts}).`
-}
-
-/** #33: the result lines for one tag, in METRICS order, or none if the tag wasn't tested. */
-export function testLines(tests: Tests | undefined, tag: string): string[] {
-  const found = tests?.tags.find((t) => t.tag === tag)
-  return found ? METRICS.map(({ key, label }) => testLine(label, found.tests[key])) : []
-}
-
 /** #33: what the tests were run on. */
 export function testsCaption(tests: Tests | undefined): string {
   if (!tests || tests.nights === 0 || !tests.from) return ''
@@ -104,4 +68,92 @@ export function testsCaption(tests: Tests | undefined): string {
     `${formatShortDate(tests.from)} to ${formatShortDate(tests.to)} (Welch's t-test, adjusted for several tags).`
   )
 }
+
+// --- #34: the tag results in pictures and plain words ---
+
+export type Finding = { tag: string; metric: Metric; test: TagTest }
+
+const metricInfo = (metric: Metric) => METRICS.find((m) => m.key === metric)!
+
+/** The clear results ("unlikely to be chance alone" after adjusting for several tags), strongest first. */
+export function findings(tests: Tests | undefined): Finding[] {
+  const out: Finding[] = []
+  for (const t of tests?.tags ?? []) {
+    for (const { key } of METRICS) {
+      const test = t.tests[key]
+      if (test.result === 'unlikely_chance' && test.p !== null) out.push({ tag: t.tag, metric: key, test })
+    }
+  }
+  return out.sort((a, b) => (a.test.p ?? 1) - (b.test.p ?? 1) || a.tag.localeCompare(b.tag))
+}
+
+/** A p-value as odds a person can read: "about 1 time in 35", or "less than 1 time in 1,000". */
+export function byLuck(p: number): string {
+  if (p < 0.001) return 'less than 1 time in 1,000'
+  return `about 1 time in ${Math.floor(1 / p).toLocaleString('en-US')}`
+}
+
+export function luckLine(p: number): string {
+  return `If this tag made no difference, a gap this big would turn up by luck ${byLuck(p)}.`
+}
+
+/** "Readiness lower after stress" */
+export function findingTitle(f: Finding): string {
+  const higher = (f.test.with.avg ?? 0) > (f.test.without.avg ?? 0)
+  return `${metricInfo(f.metric).label} ${higher ? 'higher' : 'lower'} after ${f.tag}`
+}
+
+/** "On nights after stress, readiness averaged 71, vs 78 on other nights (6 vs 13 nights)." */
+export function findingSentence(f: Finding): string {
+  const { label, unit } = metricInfo(f.metric)
+  return (
+    `On nights after ${f.tag}, ${f.metric === 'avg_hrv' ? label : label.toLowerCase()} averaged ${shown(f.test.with, unit)}, ` +
+    `vs ${shown(f.test.without, unit)} on other nights (${f.test.with.nights} vs ${nightsLabel(f.test.without.nights)}).`
+  )
+}
+
+/** "No clear difference yet: workout, reading." Tags tested on some score, clear on none. */
+export function noClearLine(tests: Tests | undefined): string {
+  const tags = (tests?.tags ?? [])
+    .filter((t) => METRICS.some(({ key }) => t.tests[key].result === 'could_be_chance'))
+    .filter((t) => METRICS.every(({ key }) => t.tests[key].result !== 'unlikely_chance'))
+    .map((t) => t.tag)
+  return tags.length ? `No clear difference yet: ${tags.join(', ')}.` : ''
+}
+
+/** "Not enough nights to test yet: nap (3 nights with it), caffeine (1 night without it)." Needs 5 each way. */
+export function notEnoughLine(tests: Tests | undefined): string {
+  const parts = (tests?.tags ?? [])
+    .filter((t) => METRICS.every(({ key }) => t.tests[key].result === 'too_few'))
+    .map((t) => {
+      const withN = Math.max(...METRICS.map(({ key }) => t.tests[key].with.nights))
+      const withoutN = Math.max(...METRICS.map(({ key }) => t.tests[key].without.nights))
+      // Say which side is short: a tag on almost every night has plenty "with" but too few "without".
+      return withN < 5 ? `${t.tag} (${nightsLabel(withN)} with it)` : `${t.tag} (only ${nightsLabel(withoutN)} without it)`
+    })
+  return parts.length ? `Not enough nights to test yet: ${parts.join(', ')}.` : ''
+}
+
+/** The tags tested on one score, biggest gap first: the rows of the overview chart. */
+export function overviewRows(tests: Tests | undefined, metric: Metric): { tag: string; test: TagTest }[] {
+  return (tests?.tags ?? [])
+    .map((t) => ({ tag: t.tag, test: t.tests[metric] }))
+    .filter((r) => r.test.result !== 'too_few' && r.test.with.avg !== null && r.test.without.avg !== null)
+    .sort((a, b) => Math.abs(b.test.with.avg! - b.test.without.avg!) - Math.abs(a.test.with.avg! - a.test.without.avg!))
+}
+
+/** A chart range that fits every value, rounded out to fives. */
+export function niceDomain(values: number[]): [number, number] {
+  if (values.length === 0) return [0, 100]
+  const lo = Math.floor((Math.min(...values) - 2) / 5) * 5
+  const hi = Math.ceil((Math.max(...values) + 2) / 5) * 5
+  return [lo, hi === lo ? lo + 5 : hi]
+}
+
+/** A number with its unit, or "No data" (#34 charts). */
+export function showOrNone(v: number | null, unit = ''): string {
+  return v === null ? 'No data' : `${showValue(v)}${unit}`
+}
+
+export const NOTHING_STANDS_OUT = 'Nothing stands out yet. Patterns get clearer with more nights.'
 

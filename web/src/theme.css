@@ -748,3 +748,55 @@ label {
   color: var(--dim);
   font-weight: 400;
 }
+
+/* #34 tag charts */
+.tag-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--field-border);
+  background: transparent;
+  color: var(--dim);
+  font: 500 0.8125rem var(--font-body);
+}
+.chip[aria-pressed='true'] {
+  background: var(--mauve);
+  border-color: var(--mauve);
+  color: var(--blush);
+}
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+}
+.swatch.other {
+  background: #d9cdd2;
+}
+.how summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--rose);
+}
