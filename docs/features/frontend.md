@@ -17,7 +17,7 @@ What it does:
 - `src/theme.css` holds the `themes.md` colours as CSS custom properties (`--night`, `--cocoa`, `--mauve`, `--rose`, `--amber`, `--cream`, `--blush`, `--dim`, `--placeholder`, `--cream-border`, `--bar2`), plus Fraunces and Nunito Sans from Google Fonts.
 
 Decided while building:
-- If `web/.env.local` is missing, the app shows "Sign-in isn't set up yet. Add the Supabase settings to web/.env.local." instead of a blank page, because `createClient` throws on an empty URL.
+- If the Supabase settings are missing, the app shows "Sign-in isn't set up yet. Add the Supabase settings to .env (see the README)." (#35; it named `web/.env.local` until then) instead of a blank page, because `createClient` throws on an empty URL.
 - The "not allowed" message is shown on the sign-in screen after sign-out, so it stays visible once the session is gone.
 - Errors on dark use blush text with an amber bar on the left, so amber marks caution without being the text colour.
 - The template's lint warnings are fixed: `formatToday` moved to `src/dates.ts`, and the `/api/me` result is stored per access token instead of being reset inside an effect.
@@ -472,4 +472,8 @@ Proof: letting unclear results into "What stands out" fails 2 tests; restored. `
 ### Check (AC1 to AC5)
 
 Done by Ava on https://patterns-demo.onrender.com with the synthetic demo data, 2026-12-10 ("that's great"): the clear findings come first with a dot chart and "about 1 time in N"; the overview chart switches score; unclear and untested tags are only in the two short lines; "How this is worked out" opens and reads plainly.
+
+## Sign-in setup message works everywhere (issue #35)
+
+Fixed 2026-12-10 before submitting. The message for missing Supabase settings named `web/.env.local`, which only live-reload development uses. Since #30 the settings come from `.env` through `/env.js`, both locally as graded and on Render. It now reads "Sign-in isn't set up yet. Add the Supabase settings to .env (see the README).", which matches the README's "If something breaks" row. Test: `App › #35 tells you to add the Supabase settings to .env` (fails on the old wording).
 

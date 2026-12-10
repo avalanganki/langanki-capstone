@@ -8,7 +8,7 @@ import { SignIn } from './screens/SignIn'
 import { Tabs } from './screens/Tabs'
 
 export const NOT_ALLOWED = "This account can't use Patterns."
-export const NOT_SET_UP = "Sign-in isn't set up yet. Add the Supabase settings to web/.env.local."
+export const NOT_SET_UP = "Sign-in isn't set up yet. Add the Supabase settings to .env (see the README)."
 
 type Check = { state: 'checking' } | { state: 'ok' } | { state: 'error'; message: string }
 
