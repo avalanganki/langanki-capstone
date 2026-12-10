@@ -278,6 +278,16 @@ Negative cases for #22: a wrong lead-in, a missing lead-in, kinds swapped, an in
 | AC4 Past entries saves the new tags with the right marks | Past entries `shows the line, then Suggest replaces...` (`suggested_tags: ['tea']`), `Save changes sends ... the Claude tags still there` |
 | AC5 Suites pass | `npm test` 137 passed, `pytest` 445 passed |
 
+### #33 Tag statistics
+| AC | Test(s) |
+|---|---|
+| AC1 A result line per score with p and both counts | `test_tag_tests_result_counts_and_holm`, `test_close_scores_read_could_be_chance`, `test_welch_matches_scipy` (6); Vitest `#33 › adds a result line per score...` |
+| AC2 Fewer than 5 a side: too few, no p | `test_five_and_five_rule`, `test_tag_tests_result_counts_and_holm` (HRV missing on every tagged night), `test_welch_needs_two_values_a_side_and_some_spread`; Vitest `... and too few with no p` |
+| AC3 Holm-adjusted across tags | `test_holm_worked_example`, `test_two_testable_tags_are_holm_adjusted_together` |
+| AC4 Every stored night, with the count and span | `test_tag_tests_use_every_stored_night_and_report_the_span`, `test_no_entry_and_no_ring_nights_are_left_out_and_future_nights_too`, the route test; Vitest `says what the tests ran on` |
+| AC5 Never significant, proves, or causes; note stays | `test_module_never_talks_about_causes_or_calls_claude`; Vitest `never says significant, proves, or causes` |
+| AC6 Suites pass | `pytest` 460 passed, `npm test` 141 passed |
+
 ## Negative and edge cases
 
 The negative tests below fall into five groups:

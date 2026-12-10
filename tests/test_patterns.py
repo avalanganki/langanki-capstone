@@ -199,6 +199,27 @@ def test_five_and_five_rule():
     assert four["tests"]["sleep_score"]["result"] == "too_few" and four["tests"]["sleep_score"]["p"] is None
 
 
+def test_two_testable_tags_are_holm_adjusted_together():
+    # AC3: "tea" and "walk" each have 6 nights with and 6 without, so both are tested for sleep score.
+    days = list(range(40, 16, -2))  # 12 nights
+    tea = {0, 1, 2, 3, 4, 5}
+    walk = {0, 2, 4, 6, 8, 10}
+    sleep = [81, 61, 71, 61, 73, 61, 83, 78, 83, 71, 80, 76]  # synthetic: each tag alone looks like p < 0.05
+    entries_ = [entry(d + 1, *(["tea"] if i in tea else []) + (["walk"] if i in walk else []) + ["x"]) for i, d in enumerate(days)]
+    nights_ = [night(d, sleep=v) for d, v in zip(days, sleep)]
+    out = {t["tag"]: t["tests"]["sleep_score"] for t in patterns.tag_tests(entries_, nights_, TODAY)["tags"]}
+    raw = [
+        patterns.welch([sleep[i] for i in range(12) if i in tea], [sleep[i] for i in range(12) if i not in tea])[2],
+        patterns.welch([sleep[i] for i in range(12) if i in walk], [sleep[i] for i in range(12) if i not in walk])[2],
+    ]
+    adjusted = patterns.holm(raw)
+    assert [out["tea"]["p"], out["walk"]["p"]] == [round(adjusted[0], 4), round(adjusted[1], 4)]
+    # Alone, both would read "unlikely to be chance" (p about 0.028 and 0.026); tested together, Holm lifts both to 0.0512.
+    assert all(p < 0.05 for p in raw) and out["tea"]["p"] == out["walk"]["p"] == 0.0512
+    assert out["tea"]["result"] == out["walk"]["result"] == "could_be_chance"
+    assert out["x"]["result"] == "too_few"  # on every night: no other nights
+
+
 def test_close_scores_read_could_be_chance():
     entries_ = [entry(d + 1, "tea" if i < 5 else "x") for i, d in enumerate(range(30, 8, -2))]
     nights_ = [night(d, sleep=v) for d, v in zip(range(30, 8, -2), SCIPY["close"][0] + SCIPY["close"][1])]

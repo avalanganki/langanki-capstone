@@ -421,3 +421,22 @@ Tests: `supabase.test.ts` (3 new: `/env.js` settings win, the `VITE_` fallback, 
 ### Check
 
 Done by Ava on 2026-12-04 on both live sites, following the checks in `docs/deploy.md` ("It's good!"). Recorded in `docs/xchangelog.md`.
+
+## Tag statistics (issue #33)
+
+Built on 2026-12-10 on `dev/33-tag-stats`. The numbers come from the API (see `docs/features/backend.md`); the web app only words them (`src/patterns.ts`).
+
+What it shows on Patterns:
+- Each tag card gets one line per score, from a fixed template: "Sleep score: unlikely to be chance alone (p < 0.001, 6 vs 8 nights).", "Readiness: could be chance (p = 0.21, 6 vs 8 nights).", or "HRV: too few nights to test (3 vs 8 nights)." p shows to 2 decimals, or "p < 0.001".
+- Under the cards: "Tested on all 30 nights with an entry the evening before, Dec 1 to Jan 14 (Welch's t-test, adjusted for several tags)."
+- Never "significant", "proves", or "causes"; the "never causes" note stays. The C + A charts (next issue) restyle this.
+- An older API with no `tests` shows the cards as before.
+
+Tests: `Patterns (#29) › #33 tag statistics` (4): the result lines with p and counts, too few with no p, the caption, the wording rule, and no results from an older API.
+
+Proof: not drawing the result lines fails 1 test; restored. `npm test`: 141 passed (4 new). `npm run build` and `npm run lint` are clean.
+
+### Check (AC1, AC2, AC4)
+
+To do by Ava with the demo data or her own, no screenshots of real data: open Patterns; each tag card has a result line per score with p and both counts; a tag with few nights says "too few nights to test" with no p; the caption names how many nights and the dates, reaching back past the 14 days.
+
