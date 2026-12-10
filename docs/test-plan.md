@@ -317,7 +317,7 @@ After reverting, `pytest` gave 220 passed and `npm test` gave 41 passed.
 | Real Claude choices (#11 AC2 reuse, AC5 "not mentioned") | Model output isn't a fixed result, and tests must not call Claude. | `scripts/check_tags.py` ran 12 synthetic nights against real Claude in #13: 12 of 12 matched, at about $0.004 a night. The script's scoring is tested with a mocked Claude (`tagger::test_check_tags_script_scores_cases`). |
 | Real Oura round trip (consent page, live fetch) | Tests must not call Oura, and the real API needs Ava's account and membership. | A manual check in #10 on 2026-11-12: connect, fetch, average HRV with `daily`, renewal, and disconnect. |
 | Magic-link email end to end | It needs a real inbox, and Outlook was down. | The send call is unit tested (`SignIn › sends the OTP without creating a user...`). The end-to-end retest is on the backlog. |
-| Layout at 360px, colours, fonts (#18 AC5, #21 AC6) | Visual. jsdom doesn't lay out pages. | Manual checks at 360px on 2026-11-12, and Ava's phone-sized check-in for #21 on 2026-11-23 (`docs/features/web.md`). |
+| Layout at 360px, colours, fonts (#18 AC5, #21 AC6) | Visual. jsdom doesn't lay out pages. | Manual checks at 360px on 2026-11-12, and Ava's phone-sized check-in for #21 on 2026-11-23 (`docs/features/frontend.md`). |
 | Streamlit sign-in | Streamlit has no sign-in. It runs on localhost only, by design. | On the backlog ("Streamlit has no sign-in"). The new UI is the signed-in path. |
 | Real Supabase (row-level security, migrations) | Tests use `FakeClient`. | Migrations were run on the real project, and real check-ins were done in #3 to #6 and #21. RLS has no policies, so the publishable key can't read tables. |
 

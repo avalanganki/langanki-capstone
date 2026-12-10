@@ -1,6 +1,6 @@
 # Web app (US06, v0.6.0)
 
-The new Patterns UI in `web/`. See `docs/decisions/frontend_decision.md` and `docs/design/themes.md`. No secret values, emails, journal text, or Oura values are recorded here.
+The new Patterns UI in `web/`. See `docs/decisions/frontend_decision.md` and `docs/design/themes.md`. Live on Render as `patterns-journal` and `patterns-demo` since #30 (see "Live on Render" below and `docs/deploy.md`). No secret values, emails, journal text, or Oura values are recorded here.
 
 ## Skeleton (issue #18)
 
@@ -403,3 +403,21 @@ To do by Ava on http://localhost:5173 in a phone-sized window, with her own data
 - save a check-in and land on Patterns
 - read a night on the chart (tap, or the arrow keys)
 - check that the tag cards make sense, with their night counts
+
+## Live on Render (issue #30)
+
+Built on 2026-12-03, merged 2026-12-03, live sites checked by Ava on 2026-12-04. The runbook, environment variables, and deploy checks are in `docs/deploy.md`. This section covers only what changed in `web/`.
+
+What changed in the frontend:
+- **No separate frontend service.** One Docker image builds `web/` and the FastAPI server serves the built pages from the same address as `/api`, so there is no CORS and no Vite proxy in production. Unknown page paths (including `/oura/callback/` and `/patterns`) get `index.html`, so the Oura sign-in and page reloads work.
+- **Supabase settings at runtime.** `index.html` loads `/env.js` before the app. The API writes only the Supabase URL and the publishable key into `window.__PATTERNS_ENV__`, so one build serves both `patterns-journal` and `patterns-demo`. `src/supabase.ts` uses those first and falls back to `web/.env.local`'s `VITE_` settings in development. In development, `vite.config.ts` forwards `/env.js` to the API like `/api`.
+- **The dashboard uses the browser's date.** The live server runs on UTC, which is already tomorrow on a US evening, so Patterns calls `/api/patterns?to=<today in the browser>`.
+- **Demo copy.** With `PATTERNS_DEMO=true` the scores read "Demo data. Not real Oura data." and the menu says "Oura is off in the demo."
+
+Decided (Ava, 2026-12-03): two services, `patterns-journal` (her real account and ring) and `patterns-demo` (synthetic data only, Oura off, a demo login for graders). Only `patterns-journal` has a live Oura redirect URI: `https://patterns-journal.onrender.com/oura/callback/`.
+
+Tests: `supabase.test.ts` (3 new: `/env.js` settings win, the `VITE_` fallback, blank means not set up) and one Patterns test that checks the `?to=` date. `npm test`: 129 passed.
+
+### Check
+
+Done by Ava on 2026-12-04 on both live sites, following the checks in `docs/deploy.md` ("It's good!"). Recorded in `docs/xchangelog.md`.

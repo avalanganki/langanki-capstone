@@ -118,7 +118,10 @@ Planned pieces (each becomes an issue when moved to `docs/todo.md`):
 ## Unscheduled
 
 ### Retest magic-link sign-in
-Found while closing US06 Frontend skeleton (#18), 2026-11-12. Outlook was down, so Ava signed in by password (#20) and the magic-link email was never received end to end. Its code is covered by tests. Once email works, send a link from http://localhost:5173, open it, and confirm the Tonight header with "Signed in." Record the result in `docs/features/web.md`. Labels: v0.6.0, US06.
+Found while closing US06 Frontend skeleton (#18), 2026-11-12. Outlook was down, so Ava signed in by password (#20) and the magic-link email was never received end to end. Its code is covered by tests. Once email works, send a link from http://localhost:5173, open it, and confirm the Tonight header with "Signed in." Record the result in `docs/features/frontend.md`. Labels: v0.6.0, US06.
+
+### Setup message names a dev-only file on the live sites
+Found while updating `docs/features/frontend.md` for the Render deploy (#30), 2026-12-10. If the Supabase settings are missing, the app says "Sign-in isn't set up yet. Add the Supabase settings to web/.env.local." (`NOT_SET_UP` in `web/src/App.tsx`). On Render the settings come from `/env.js` and the service's environment, so that advice is wrong there. Reword it to work in both places, for example "Sign-in isn't set up yet." with the fix in `docs/deploy.md`. Labels: v0.6.0, US06.
 
 ### Question generation: don't ask about screen use
 Scheduled in US07 Follow-up, issue #23 (2026-11-28). **Built in #23 (2026-12-03):** the follow-up prompt forbids screens, phones, and screen time, and code drops any follow-up that mentions them.
