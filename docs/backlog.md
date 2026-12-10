@@ -135,9 +135,11 @@ Planned pieces (2026-12-10):
 Found while closing US06 Frontend skeleton (#18), 2026-11-12. Outlook was down, so Ava signed in by password (#20) and the magic-link email was never received end to end. Its code is covered by tests. Once email works, send a link from http://localhost:5173, open it, and confirm the Tonight header with "Signed in." Record the result in `docs/features/frontend.md`. Labels: v0.6.0, US06.
 
 ### Setup message names a dev-only file on the live sites
+**Scheduled 2026-12-10 as #35** (Ava: fix before submitting).
 Found while updating `docs/features/frontend.md` for the Render deploy (#30), 2026-12-10. If the Supabase settings are missing, the app says "Sign-in isn't set up yet. Add the Supabase settings to web/.env.local." (`NOT_SET_UP` in `web/src/App.tsx`). On Render the settings come from `/env.js` and the service's environment, so that advice is wrong there. Reword it to work in both places, for example "Sign-in isn't set up yet." with the fix in `docs/deploy.md`. Labels: v0.6.0, US06.
 
 ### `.dockerignore` misses `web/.env.local`
+**Scheduled 2026-12-10 as #36** (Ava: fix before submitting).
 Found while updating the PRD for the Render deploy (#30), 2026-12-10. `.dockerignore`'s `.env` and `.env.*` lines only match files at the repo root, so a local `docker build` copies `web/.env.local` into the build stage, and Vite can bake its values into the bundle. That file holds only the Supabase URL and publishable key (no secret), `/env.js` overrides them at runtime, and Render builds from Git where the file doesn't exist, so the live sites are not affected. Add `**/.env` and `**/.env.*` (keeping `.env.example` out of the image is fine) and extend `test_deploy.py` to check it. Labels: v0.6.0, US06.
 
 ### Sign-ups are on in Ava's Supabase project
