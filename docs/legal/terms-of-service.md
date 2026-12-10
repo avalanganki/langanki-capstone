@@ -1,6 +1,6 @@
 # Patterns: Terms of Service
 
-Effective: November 3, 2026
+Effective: December 10, 2026 (previous version: November 3, 2026)
 
 Patterns is a personal nightly reflection journal built as a university capstone project. It has one user, the developer, and is not offered to the public. By using Patterns you agree to these terms.
 
@@ -14,7 +14,7 @@ How Patterns handles your data is described in the [Privacy Policy](privacy-poli
 
 ## Third-party services
 
-Patterns relies on third-party services, including Oura (health data), Supabase (database and sign-in), Streamlit Community Cloud (hosting), and Anthropic (tag suggestions from journal text). Patterns is not affiliated with, endorsed by, or sponsored by Oura or any of these providers.
+Patterns relies on third-party services, including Oura (health data), Supabase (database and sign-in), Render (hosting), and Anthropic (tag suggestions and follow-up questions from journal text). Patterns is not affiliated with, endorsed by, or sponsored by Oura or any of these providers.
 
 ## No warranties
 

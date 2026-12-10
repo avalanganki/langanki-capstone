@@ -9,7 +9,9 @@ Patterns is a nightly check-in for Oura ring users. Each night it asks three sho
 - **Privacy:** Oura data is never sent to Claude or any AI model. Claude sees only your written answers.
 - **The demo copy (`patterns-demo`) holds only made-up entries and nights,** labeled "Demo data. Not real Oura data." It's filled by `scripts/seed_demo.py` from `.env.demo`, and Oura connect is off there.
 
-There are two front ends. Use the **Streamlit app**; it has the full check-in. The new UI (React + FastAPI) is still being built and is optional.
+**Quickest way to try it:** the live demo at https://patterns-demo.onrender.com (ask Ava for the demo login; see [Live](#live)). Nothing to install.
+
+To run it yourself there are two front ends. The **new UI** (React + FastAPI) is the main app and is what's deployed. The **Streamlit app** is the older local version, kept until it's retired; it needs fewer setup steps, so the steps below start with it.
 
 ## Step 1: Install these first
 

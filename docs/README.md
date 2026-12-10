@@ -25,9 +25,13 @@ Biohackers who check their Oura stats every day and want to learn which habits h
 
 | Doc | Description |
 | --- | --- |
-| [Concept brief](docs/01-concept-brief.md) | Pitch, target user, the job the app does, and the biggest unknown |
-| [PRD](docs/02-prd.md) | Product requirements (in progress) |
+| [Concept brief](01-concept-brief.md) | Pitch, target user, the job the app does, and the biggest unknown |
+| [PRD](02-prd.md) | Product requirements |
+| [Architecture](03-architecture.md) | Stack, deploy, and the request trace |
+| [Frontend decision](decisions/frontend_decision.md) | Why React + FastAPI replaced Streamlit, and how it turned out |
+| [Deploy](deploy.md) | The two Render services and how to check them |
+| [Feature evidence](features/) | Checks and tests per issue (for example `frontend.md`, `backend.md`) |
 
 ## Status
 
-Early planning. There is no application code yet, so there are no setup or run instructions.
+Live on Render since Dec 4, 2026: https://patterns-journal.onrender.com (Ava's app) and https://patterns-demo.onrender.com (made-up data). Setup and run instructions are in the root `README.md`. Work in progress is in `todo.md`.

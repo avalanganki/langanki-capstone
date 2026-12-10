@@ -3,7 +3,7 @@
 **Author:** Ava Langanki
 **Course:** IST 300, Building Software with Agentic AI
 **Date:** September 27, 2026
-**Status:** Draft v1.3 (Nov 5, 2026: React + FastAPI replaces Streamlit, see 10.1. Nov 3: Oura data is never sent to Claude, see 10.2)
+**Status:** Draft v1.4 (Dec 10, 2026: live on Render, Oura redirect URIs and the storage and secrets rows corrected, see 10.1 and 10.2. Nov 5: React + FastAPI replaces Streamlit, see 10.1. Nov 3: Oura data is never sent to Claude, see 10.2)
 
 ## 1. Overview
 Patterns is a nightly reflection app. It uses Claude to ask contextual questions about the user's day, then builds a log that can be compared against Oura ring data (sleep, HRV, resting heart rate, readiness) to find which lifestyle factors affect those scores.
@@ -61,16 +61,17 @@ When I'm winding down for bed, I want to quickly capture what happened in the co
 ## 10. Technical Approach
 
 ### 10.1 Stack and Integration
-- **Language:** Python
+- **Language:** Python (API and shared logic) and TypeScript (web app)
 - **Oura data:** Oura API v2 using OAuth2 (authorization code flow with refresh tokens).  
 - **App registration:** Self-serve at developer.ouraring.com (values in `docs/oura-app-registration.md`). Unapproved apps can connect up to 10 Oura users, so a single-user course project does not need Oura's review.
-- **Redirect URI:** The API's callback: `http://localhost:8000/callback/` locally and `https://<app>/callback/` live. Each must match a registered URI exactly, including the trailing slash. (Streamlit's `http://localhost:8501/callback/` stays registered until Streamlit is retired.)
+- **Redirect URI:** A page in the web app: `http://localhost:5173/oura/callback/` locally and `https://patterns-journal.onrender.com/oura/callback/` live. The page passes the code to the API, which exchanges it. Each must match a registered URI exactly, including the trailing slash. (Streamlit's `http://localhost:8501/callback/` stays registered until Streamlit is retired.)
 - **Scopes:** Request only `daily`. Add the smallest extra scope only if average HRV turns out to need it. Never `email` or `personal`.
 - **Requirement:** Active Oura membership, or API calls may be denied.
 - **AI:** Claude API for tag extraction and follow-up questions, from journal text only. The Oura API and MCP Agreement (effective June 8, 2026), Sec. 4(d), forbids providing Oura API data to any AI model.
 - **Storage:** Supabase (Postgres), with row level security on and no public policies; only the API's secret key reads or writes.
 - **Interface:** React + TypeScript (Vite) single-page app, phone-first, served by a FastAPI (Python) backend that holds every secret. Login with Supabase Auth. See `docs/decisions/frontend_decision.md` (Nov 5, 2026; replaces Streamlit).
-- **Build tools:** pip and pytest for the API; npm, Vite, and Vitest for the frontend.
+- **Hosting:** Render, two web services from one Docker image: `patterns-journal` (the real app) and `patterns-demo` (synthetic data only, Oura off). Each serves the API and the built web app from one address. See `docs/deploy.md`.
+- **Build tools:** pip and pytest for the API; npm, Vite, and Vitest for the frontend; Docker for the deploy image.
 
 ### 10.2 Data Privacy and Security
 Patterns handles two sensitive data types: biometric data from Oura and personal journal text. The approach follows common privacy principles: collect only what is needed, keep it secure, be transparent about where it goes, and let the user delete it.
@@ -80,12 +81,12 @@ Patterns handles two sensitive data types: biometric data from Oura and personal
 | Area | Practice |
 |---|---|
 | Data minimization | Never send Oura data, or anything derived from it, to Claude or any AI model (Oura API and MCP Agreement Sec. 4(d)). Claude receives only journal answer text, with no name, email, or account IDs. |
-| Third-party disclosure | Journal text goes to Claude to suggest tags and follow-up questions. Anthropic does not train on API data without permission and deletes API inputs and outputs within 30 days, unless flagged for a usage policy violation. The app states this on first launch. |
-| Storage | SQLite database stored locally, protected by device encryption (FileVault). Optional: database-level encryption. |
-| Secrets | Oura client secret and Claude API key stored in a `.env` file listed in `.gitignore`. Oura access and refresh tokens stored locally, never logged or committed. |
+| Third-party disclosure | Journal text goes to Claude to suggest tags and one follow-up question. Anthropic does not train on API data without permission and deletes API inputs and outputs within 30 days, unless flagged for a usage policy violation. The app states this on the Tonight screen. Supabase stores the data and Render hosts the app. |
+| Storage | Supabase (Postgres), with row level security on and no public policies. Only the API, with the secret key, reads or writes. The demo copy uses its own Supabase project with synthetic data only. |
+| Secrets | Supabase secret key, Oura client secret, and Claude API key live in `.env` (gitignored) locally and in each Render service's environment live. The browser gets only the Supabase URL and publishable key. Oura access and refresh tokens are stored in Supabase, never logged or committed. |
 | Logging | Application logs record errors and timestamps only, never journal text or health values. |
-| Repository hygiene | The database, `.env`, and any exports are excluded from Git. No real personal data in the repo. |
-| Demos and screenshots | Class demos use a synthetic dataset, not real Oura data or journal entries. |
+| Repository hygiene | `.env`, `.env.demo`, `web/.env.local`, and any exports are excluded from Git. Render builds from Git, so they never reach the live image. No real personal data in the repo. |
+| Demos and screenshots | Class demos use the `patterns-demo` copy, filled with a synthetic dataset, never real Oura data or journal entries. |
 | Retention and deletion | The user can delete individual entries or all data (FR-11). Revoking the Oura connection removes stored tokens. |
 | Policies | `docs/legal/privacy-policy.md` and `docs/legal/terms-of-service.md`, linked in the Oura app registration, describing the above. |
 

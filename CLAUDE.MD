@@ -1,14 +1,16 @@
 # CLAUDE.md
 
 ## What this is
-Patterns: a nightly reflection app for Oura ring users. The app asks short, contextual questions about the day, Claude turns the written answers into tags, and app code links them to the next night's Oura scores. The goal is to point to specific lifestyle factors (caffeine, late workouts, stress) that may be affecting sleep, HRV, and readiness, in plain language instead of the Oura app's medical jargon.
+Patterns: a nightly reflection app for Oura ring users. The app asks short, contextual questions about the day, Claude turns the written answers into tags and produces its own question based on the user's answers, and app code links them to the next night's Oura scores. The goal is to point to specific lifestyle factors (caffeine, late workouts, stress) that may be affecting sleep, HRV, and readiness, in plain language instead of the Oura app's medical jargon.
 
 ## Who uses it
 - Ava, a self-described biohacker, is the only user this semester (single user, Oura API v2 via OAuth2).
 - Multi-user and other wearables are out of scope.
 
 ## Stack
-Python FastAPI backend, React + TypeScript (Vite) frontend, Supabase (database and login), Oura API v2, Claude API. The API holds every secret; the browser never does. Decided Nov 5, 2026 (`docs/decisions/frontend_decision.md`), replacing Streamlit. Streamlit (`app.py`) runs locally only until the new UI matches it, then is removed; it is not deployed live. The live app will be on Render. Supabase replaced local SQLite from PRD v1.1.
+Python FastAPI backend, React + TypeScript (Vite) frontend, Supabase (database and login), Oura API v2, Claude API. The API holds every secret; the browser never does; it gets only the Supabase URL and publishable key from `/env.js`. Decided Nov 5, 2026 (`docs/decisions/frontend_decision.md`), replacing Streamlit.
+
+Deployed on Render (issue #30, `docs/deploy.md`): one Docker image runs as two services, `patterns-journal` (https://patterns-journal.onrender.com, Ava's real app) and `patterns-demo` (https://patterns-demo.onrender.com, its own Supabase project with synthetic data only, Oura off). Each serves the API and the built web app from one address. Streamlit (`app.py`) runs locally only until it is retired (`docs/todo.md`).
 
 ## Conventions
 - Requirements live in /docs (concept brief, PRD, architecture). If a request contradicts them, say so. Don't guess.
@@ -20,9 +22,9 @@ Python FastAPI backend, React + TypeScript (Vite) frontend, Supabase (database a
 ## Privacy rules (never break)
 - Never send Oura data, or anything derived from it (scores, correlations, trend sentences), to Claude or any AI model. Oura's API agreement Sec. 4(d) forbids it. Claude sees only journal answer text, with no name, email, or account IDs.
 - Never log journal text or health values. Logs hold errors and timestamps only.
-- Secrets live in `.env` (gitignored). Oura tokens are never logged or committed.
+- Secrets live in `.env` (gitignored) locally and in each Render service's environment live. Oura tokens are never logged or committed.
 - No real Oura data or journal entries in the repo, demos, or screenshots. Use the synthetic dataset.
-- Oura scopes: `daily` only (add the smallest extra scope only if average HRV needs it). Never `email` or `personal`.
+- Oura scopes: `daily` only (add the smallest extra scope only if average HRV needs it). No information deeper than that such as specific information about the sleep score. Never `email` or `personal`.
 
 ## Instructions for Claude
 
@@ -49,7 +51,7 @@ Python FastAPI backend, React + TypeScript (Vite) frontend, Supabase (database a
 | `web/` | `npm install` | `npm run dev` | `npm test` | 5173 |
 
 Gotchas on this machine:
-- The Oura redirect URI must match the registered one exactly, including the trailing slash (`http://localhost:8501/callback/`).
+- The Oura redirect URI must match the registered one exactly, including the trailing slash: `http://localhost:5173/oura/callback/` (new UI), `https://patterns-journal.onrender.com/oura/callback/` (live), and `http://localhost:8501/callback/` (Streamlit, until retired).
 - Oura API calls can be denied without an active Oura membership.
 - Render free-tier services sleep when idle, so the first load after a while is slow.
 - Check `git status` for `.env` and any exports before every push.

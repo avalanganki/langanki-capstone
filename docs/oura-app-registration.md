@@ -9,14 +9,14 @@ Where: https://developer.ouraring.com/applications (sign in, then create a new a
 | Website | https://github.com/avalanganki/langanki-capstone |
 | Privacy policy URL | https://github.com/avalanganki/langanki-capstone/blob/main/docs/legal/privacy-policy.md |
 | Terms of service URL | https://github.com/avalanganki/langanki-capstone/blob/main/docs/legal/terms-of-service.md |
-| Redirect URI | `http://localhost:8501/callback/` (Streamlit) and `http://localhost:5173/oura/callback/` (new UI, added for #25 on 2026-12-03). Trailing slashes included; each must match exactly. |
+| Redirect URI | `http://localhost:8501/callback/` (Streamlit), `http://localhost:5173/oura/callback/` (new UI, added for #25 on 2026-12-03), and `https://patterns-journal.onrender.com/oura/callback/` (live, added by Ava for #30). Trailing slashes included; each must match exactly. The demo copy has none: Oura is off there. |
 | Scopes | Tick **Daily** only. The form ticks most boxes by default (seen 2026-11-03): untick Email, Personal, Heartrate, Tag, Workout, Session, SpO2, Stress, Heart Health, and Ring Configuration. |
 | Logo (if asked) | Any original image. It must not use Oura's name or logo (API agreement Sec. 4(f)). |
 | API agreement | Read and accept the Oura API and MCP Agreement (effective June 8, 2026): https://cloud.ouraring.com/legal/api-agreement |
 
 Before submitting:
 - Replace `[CONTACT EMAIL]` in both legal documents with a real contact address.
-- Add the Streamlit Community Cloud redirect URI (`https://<app>.streamlit.app/callback/`) once the app's URL is final. Redirect URIs can be edited later.
+- ~~Add the Streamlit Community Cloud redirect URI.~~ Dropped: Streamlit is no longer deployed live (Ava, 2026-11-05). The live URI is the Render one above.
 - After approval, put `OURA_CLIENT_ID` and `OURA_CLIENT_SECRET` in `.env` (never in the repo or in chat).
 
 ## What we learned
