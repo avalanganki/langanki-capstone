@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOKEN, auth, fakeSession, resetSupabase } from './test/supabaseMock'
 import { fakeApi } from './test/fakeApi'
+import { NOT_SET_UP } from './App'
 
 vi.mock('./supabase', () => import('./test/supabaseMock'))
 
@@ -95,5 +96,10 @@ describe('App', () => {
 
     expect(await screen.findByText('How was your energy today?')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tonight' })).toBeInTheDocument()
+  })
+
+  it('#35 tells you to add the Supabase settings to .env, not a dev-only file', () => {
+    expect(NOT_SET_UP).toBe("Sign-in isn't set up yet. Add the Supabase settings to .env (see the README).")
+    expect(NOT_SET_UP).not.toContain('web/.env.local')
   })
 })
